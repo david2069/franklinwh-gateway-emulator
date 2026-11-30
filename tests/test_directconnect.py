@@ -495,7 +495,7 @@ def test_grid_line_vol_is_line_to_line(clock, grid_code, ac_type, phases, line_v
 
 
 def test_1405_full_block_write_applies_bbbackupsoc(gw):
-    """#171: the DC library's catalogue (proven 2026-09-14): a full-block write applies
+    """#171: the DC library's catalogue (plausible, no raw record; #386): a full-block write applies
     BBBackupSoc; the eight min/max fields are inert and stay 0; partial writes are refused."""
     from franklinwh_emulator.dc_payloads import DcPayloads
     p = DcPayloads(gw)

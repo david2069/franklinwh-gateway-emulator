@@ -1,0 +1,13 @@
+#386: 1405 'proven 2026-09-14' reworded to plausible, no raw record (wording only)
+
+$ git grep "proven 2026-09-14" -- src tests/*.py docs
+(no matches)
+
+$ pytest -q
+909 passed, 44 warnings in 62.77s (0:01:02)
+
+$ mkdocs build --strict
+INFO    -  Documentation built in 0.40 seconds
+
+$ check_pii.py --scan
+✅ SUCCESS: No PII leaks found!
