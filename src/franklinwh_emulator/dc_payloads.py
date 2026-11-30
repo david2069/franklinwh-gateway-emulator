@@ -420,7 +420,7 @@ class DcPayloads:
             if set(self.soc_block) - set(req):
                 return _refused(-2)
             # BBBackupSoc applies; the eight min/max fields are inert and stay 0
-            # (franklinwh-direct-connect-api catalogue 1405, proven 2026-09-14) (#171).
+            # (franklinwh-direct-connect-api catalogue 1405; plausible, no raw record) (#171, #386).
             self.soc_block["BBBackupSoc"] = int(req["BBBackupSoc"])
             return _ok()
         return _ok(**self.soc_block)

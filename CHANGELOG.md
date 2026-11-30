@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Direct Connect 1405: the docs no longer call the full-block write behaviour (`BBBackupSoc` applies, min/max stay 0) proven on 2026-09-14. franklinwh-direct-connect-api 0.6.2 says that test has no raw record or firmware, so it is plausible. The behaviour is unchanged (#386).
+
 ## 0.3.3 (2026-11-25)
 
 ### Added
