@@ -361,6 +361,22 @@ class RemoteControl:
 
 
 @dataclass
+class BatteryDispatch:
+    """Battery dispatch through registers 17022-17027 (V12; franklinwh-modbus #157, one site):
+    while ``enabled``, ``mode`` 1 charges and 2 discharges at ``watts`` until the SoC reaches
+    ``soc10`` (0.1 %); 3 holds the battery at 0 W."""
+    enabled: bool = False           # DispEna
+    mode: int = 0                   # DispMod: 0 not set, 1 charge, 2 discharge, 3 standby
+    watts: int = 0                  # DispW, magnitude
+    timeout_s: int = 0xFFFFFFFF     # DispTmOut; 0xFFFFFFFF = none
+    soc10: int = 200                # DispSoC, 0.1 %
+    deadline: float | None = None
+
+    def active(self) -> bool:
+        return self.enabled and self.mode in (1, 2, 3)
+
+
+@dataclass
 class Utility:
     """What the utility supplies at the meter, per leg — the knobs for grid scenarios."""
     available: dict[str, bool]    # False on every leg = black-out; on one = phase loss
@@ -540,6 +556,7 @@ class Site:
         self.self_reserve = cfg.self_reserve
         self.tou_reserve = cfg.tou_reserve
         self.remote = RemoteControl()
+        self.dispatch = BatteryDispatch()
         # Grid-response dynamics (gridcodes.ResponseTiming): lagged values of each function,
         # the dead-time history, the frequency backlash, the enter-service ramp and the soft
         # export-limit curtailment.
@@ -1353,13 +1370,29 @@ class Site:
         return float(self.self_reserve)
 
     def force_status(self) -> dict | None:
-        """The M704 force, if one is on: direction from the requested battery power."""
+        """The M704 force or the 17000 dispatch, if one is on: direction from the requested
+        battery power."""
         r = self.remote
-        if not r.enabled:
+        if r.enabled:
+            t = self._remote_target()
+            via = "WSet" if r.mode == 1 else "WSetPct"
+        elif self.dispatch.active():
+            t, via = self._dispatch_target(), "17000"
+        else:
             return None
-        t = self._remote_target()
         direction = "discharge" if t > 0 else "charge" if t < 0 else "standby"
-        return {"direction": direction, "via": "WSet" if r.mode == 1 else "WSetPct", "target_w": round(t)}
+        return {"direction": direction, "via": via, "target_w": round(t)}
+
+    def _dispatch_target(self) -> float:
+        """Requested battery power (internal sign, + = discharge) under the 17000 dispatch: the
+        battery stopped at DispSoC both ways on the reference aGate (franklinwh-modbus #157)."""
+        d = self.dispatch
+        target = d.soc10 / 10.0
+        if d.mode == 1 and self.soc < target:
+            return -float(d.watts)
+        if d.mode == 2 and self.soc > target:
+            return float(d.watts)
+        return 0.0
 
     def _remote_target(self) -> float:
         """Requested battery power (internal sign) while M704 control is enabled."""
@@ -1444,8 +1477,8 @@ class Site:
         cap = float("inf") if self.pcs_derate_w is None else self.pcs_derate_w
         return sum(min(m.kw * 1000, cap) for m in self._units_on())
 
-    def _limits(self, floor: float, dt: float) -> tuple[float, float]:
-        """(max discharge W, max charge W) given rate, SoC, floor and step length."""
+    def _limits(self, floor: float, dt: float, ceiling: float = 100.0) -> tuple[float, float]:
+        """(max discharge W, max charge W) given rate, SoC, floor, ceiling and step length."""
         max_dis = float(self.rate_w)
         cap = float("inf") if self.pcs_derate_w is None else self.pcs_derate_w
         max_chg = sum(min(m.charge_w, cap) for m in self._units_on())   # aPower 2: 8 kW of 10
@@ -1454,12 +1487,12 @@ class Site:
             bm = self.battery_model
             max_dis = min(max_dis, max(0.0, (self.soc - floor) / 100 * self.capacity_wh)
                           * bm["discharge_efficiency"] / hours)
-            max_chg = min(max_chg, max(0.0, (100.0 - self.soc) / 100 * self.capacity_wh)
+            max_chg = min(max_chg, max(0.0, (ceiling - self.soc) / 100 * self.capacity_wh)
                           / hours / min(bm["charge_efficiency"], bm["taper_efficiency"]))
         else:
             if self.soc <= floor:
                 max_dis = 0.0
-            if self.soc >= 100.0:
+            if self.soc >= ceiling:
                 max_chg = 0.0
         fd, fc = self.battery_temperature_factors()
         return max_dis * fd, max_chg * fc
@@ -1683,7 +1716,15 @@ class Site:
         else:
             gen_w = 0.0                             # never paralleled with the grid
             floor = self.active_reserve()           # under VPP control too
-            max_dis, max_chg = self._limits(floor, dt)
+            ceiling = 100.0
+            dispatching = not self.remote.enabled and self.dispatch.active()
+            if dispatching:                         # stop on DispSoC, not past it
+                d_soc = self.dispatch.soc10 / 10.0
+                if self.dispatch.mode == 2:
+                    floor = max(floor, d_soc)
+                elif self.dispatch.mode == 1:
+                    ceiling = min(ceiling, d_soc)
+            max_dis, max_chg = self._limits(floor, dt, ceiling)
             if faulted or self.battery_held:
                 max_dis = max_chg = 0.0
             dc_cut, max_dis = self._dc_pv_caps(pv, load, max_dis, max_chg, False)
@@ -1693,7 +1734,9 @@ class Site:
                 replayed = self.replay.battery_w(ts)
                 dispatch = self.replay.dispatch_w(ts)
             if self.remote.enabled:
-                target = self._remote_target()
+                target = self._remote_target()   # M704 wins over 17000 (seen in October, #157)
+            elif dispatching:
+                target = self._dispatch_target()
             elif replayed is not None:
                 target = replayed                     # recorded battery power (use: battery)
             elif dispatch is not None:
@@ -2043,6 +2086,7 @@ class Site:
         self._record_voltage(dt)
         self._t = ts
         self._expire_reversion(ts)
+        self._expire_dispatch(ts)
 
     def _expire_reversion(self, ts: float) -> None:
         r = self.remote
@@ -2050,6 +2094,13 @@ class Site:
             r.revert_deadline = None
             if r.revert_effective:
                 r.enabled = False
+
+    def _expire_dispatch(self, ts: float) -> None:
+        # Plausible, not measured: timeout expiry hasn't been tested on the aGate (#157).
+        d = self.dispatch
+        if d.deadline is not None and ts >= d.deadline:
+            d.deadline = None
+            d.enabled = False
 
     def step(self) -> Snapshot:
         """Advance to the clock's now and return the current state."""
@@ -2105,6 +2156,20 @@ class Site:
                 r.revert_deadline = (self._t + r.revert_s) if (r.revert_enabled and r.revert_s > 0) else None
             if not r.enabled:
                 r.revert_deadline = None
+
+    def update_dispatch(self, **changes) -> None:
+        """Apply 17022-17027 changes; enabling (or a new timeout while enabled) starts the
+        DispTmOut countdown."""
+        with self.lock:
+            self.step()
+            d = self.dispatch
+            was_enabled = d.enabled
+            for k, v in changes.items():
+                setattr(d, k, v)
+            if d.enabled and (not was_enabled or "timeout_s" in changes):
+                d.deadline = None if d.timeout_s == 0xFFFFFFFF else self._t + d.timeout_s
+            if not d.enabled:
+                d.deadline = None
 
     def set_grid(self, *, available: bool | None = None, v_pu: float | None = None,
                  voltage: float | None = None, hz: float | None = None,

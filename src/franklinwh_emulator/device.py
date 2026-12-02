@@ -5,7 +5,9 @@ Three regions are served (PDU addresses):
 * the SunSpec chain at 0..1127 (plus any profile ``base_aliases``),
 * FranklinWH extension registers 15000–15516 (15500–15513 documented, 15000–15043
   undocumented diagnostics, 15514–15516 present on the reference aGate and read 0), and
-* the undocumented 16000–16499 block (16000 = high-resolution home load).
+* the undocumented 16000–16499 block (16000 = high-resolution home load), and
+* on V12 profiles, the undocumented 17000–17099 block with the 17022–17027 battery dispatch
+  (franklinwh-modbus #157, ``registers/franklinwh_17000.json``; one site, V12R02B60D00).
 
 Anything else raises ILLEGAL DATA ADDRESS, as 40000+ does on a real aGate. Writes
 are decoded to SunSpec points and given the profile's semantics: some drive the
@@ -20,7 +22,7 @@ import threading
 from dataclasses import dataclass
 
 from .profiles import Profile
-from .site import MODE_BACKUP, MODE_TOU, Site, Snapshot
+from .site import INV_FAULT, MODE_BACKUP, MODE_TOU, Site, Snapshot
 from .sunspec import SunSpecImage, _walk, load_baseline
 
 AU_A_CODES = ("as4777-au-a", "ausgrid")
@@ -32,6 +34,16 @@ ILLEGAL_VALUE = 3
 EXT_START, EXT_END = 15000, 15517          # exclusive end; 15514-15516 read 0 (#3)
 # Reads may go further: Profile.ext_read_end (V12: to 15599, all 0, #160). Writes stop at EXT_END.
 HIRES_START, HIRES_END = 16000, 16500
+B17_START, B17_END = 17000, 17100
+B17_CONTROL = range(17022, 17028)       # DispEna, DispMod, DispW, DispTmOut (2), DispSoC
+
+# 17000-17099 values that don't move on the reference aGate (franklinwh-modbus
+# registers/franklinwh_17000.json, 2026-11-17/18); ratings and live points are set in refresh.
+_B17_STATIC = {
+    17016: 1000, 17017: 0xFFFF, 17018: 0xFFFF,          # GUESS: a limit / no-timeout shape
+    17029: 0xFFFF, 17030: 0xFFFF,                       # GUESS: no timeout
+    17033: 2200, 17034: -3000 & 0xFFFF, 17035: 90, 17036: 80,   # UNKNOWN: fixed settings
+}
 
 # 15000–15043 as dumped from a live aGate (FRANKLINWH_EXTENSIONS_MANIFEST.md); live
 # mirrors are overwritten on every refresh.
@@ -69,6 +81,9 @@ class AGateDevice:
         self.image = SunSpecImage(load_baseline(profile.baseline))
         self.ext = [0] * (max(EXT_END, profile.ext_read_end) - EXT_START)
         self.hires = [0] * (HIRES_END - HIRES_START)
+        self.b17 = [0] * (B17_END - B17_START)
+        for a, v in _B17_STATIC.items():
+            self.b17[a - B17_START] = v
         for a, v in {**_DIAG_STATIC, **dict(profile.ext_static)}.items():
             self.ext[a - EXT_START] = v
         self.lock = threading.RLock()
@@ -137,6 +152,8 @@ class AGateDevice:
                 return self.ext[address - EXT_START:address - EXT_START + count]
             if HIRES_START <= address and address + count <= HIRES_END:
                 return self.hires[address - HIRES_START:address - HIRES_START + count]
+            if self.profile.block_17000 and B17_START <= address and address + count <= B17_END:
+                return self.b17[address - B17_START:address - B17_START + count]
             return ILLEGAL_ADDRESS
 
     def refresh(self, s: Snapshot) -> None:
@@ -282,6 +299,8 @@ class AGateDevice:
             e[addr - EXT_START] = _u16(val)
         if p.islanded_15016 is not None:
             e[15016 - EXT_START] = p.islanded_15016 if not s.grid_connected else _DIAG_STATIC[15016]
+        if p.block_17000:
+            self._refresh_17000(s, solar_q, v_ln10, ll.get("VL1L2", v_ln10))
         self.hires[0] = _u16(int(round(s.load_w)))
         if p.reserve_16001 == "active":
             r16001 = {MODE_BACKUP: 100, MODE_TOU: site.tou_reserve}.get(site.native_mode,
@@ -292,6 +311,46 @@ class AGateDevice:
         # 16002: the reference read 20 with both reserves at 5 % and TOU at 15 %; 20 is
         # 1406 BBBackupSoc (candidate, franklinwh-modbus#18), not the TOU reserve.
         self.hires[2] = _u16(20)
+
+    def _refresh_17000(self, s: Snapshot, solar_q: int, v_ln10: int, apower_v10: int) -> None:
+        """17000-17099 from the site, per franklinwh-modbus registers/franklinwh_17000.json
+        (one site, one aPower). Its status for each point is in the comments."""
+        from .dc_payloads import _cell_mv
+        site, img, d = self.site, self.image, self.site.dispatch
+        batt = int(round(s.battery_w))
+        rating = int(round(site.apower_w))
+        units = max(1, site.config.apower_units)
+        moving = abs(batt) > 50
+        status = (3 if s.inverter_state == INV_FAULT else 1 if batt < -50   # 3 = error: plausible
+                  else 2 if batt > 50 else 0)
+        for addr, val in {
+            17000: rating,                                 # CONSISTENT: = M702 WMaxRtg
+            17001: units, 17028: units,                    # GUESS: aPower count (1 seen)
+            17002: batt, 17010: batt,                      # CONFIRMED: = M714 DCW, + discharge
+            17003: solar_q,                                # CONFIRMED: = 15502 PV W
+            17005: apower_v10, 17011: apower_v10,          # CONSISTENT: aPower AC V
+            17008: int(round(s.hz * 100)),                 # CONSISTENT: Hz at the aPower
+            17009: 3 if moving else 7,                     # GUESS: 3 running, 7 idle
+            17012: int(round(_cell_mv(s.soc) * 16 / 100)),  # CONSISTENT: DC V (as DC 1404)
+            17013: int(round(s.soc * 10)),                 # CONFIRMED: SoC, 0.1 %
+            17014: status,                                 # CONFIRMED: 0/1/2 (3 error)
+            **self._dispatch_regs(),
+            17031: rating, 17032: rating,                  # GUESS: two limits
+            17044: min(0xFFFF, int(site.rated_capacity_wh)),   # CONSISTENT: = M713 WHRtg
+            17045: rating, 17046: rating, 17049: rating, 17050: rating,   # CONSISTENT
+            17053: img.get(701, "W") or 0,                 # CONFIRMED: = M701 W
+            17054: img.get(701, "Var") or 0, 17062: img.get(701, "Var") or 0,   # CONFIRMED
+            17055: img.get(701, "VL1") or v_ln10,          # CONFIRMED: = M701 VL1
+            17058: int(round(s.hz * 100)),                 # CONFIRMED: = M701 Hz, 0.01 Hz
+            17059: img.get(701, "WL1") or 0,               # CONFIRMED: = M701 WL1
+            17065: int(round(site.grid.nominal_hz)),       # GUESS: nominal Hz (50 seen)
+        }.items():
+            self.b17[addr - B17_START] = _u16(val)
+        # 17004 (UNKNOWN: always negative on the reference) isn't modelled; it reads 0.
+        if d.active():
+            self.ext[15016 - EXT_START] = 6                # 6 while the dispatch is on (#157)
+        elif self.profile.islanded_15016 is None:
+            self.ext[15016 - EXT_START] = dict(self.profile.ext_static).get(15016, _DIAG_STATIC[15016])
 
     # -- writes -----------------------------------------------------------------
     def write(self, address: int, values: list[int]) -> int | None:
@@ -308,12 +367,40 @@ class AGateDevice:
             if HIRES_START <= address and address + len(values) <= HIRES_END:
                 self.write_log.append((address, list(values), "discarded"))
                 return None
+            if self.profile.block_17000 and B17_START <= address and address + len(values) <= B17_END:
+                self._write_17000(address, values)
+                return None
             return ILLEGAL_ADDRESS
 
     def _write_ext(self, address: int, value: int) -> None:
         # Acknowledged and never applied, 15507–15509 included (franklinwh-modbus
         # firmware_quirks ext_15507_15509_writes). Mode and reserves change from the test side.
         self.write_log.append((address, [value], "discarded"))
+
+    def _dispatch_regs(self) -> dict[int, int]:
+        d = self.site.dispatch
+        return {17022: int(d.enabled), 17023: d.mode, 17024: d.watts,
+                17025: d.timeout_s >> 16, 17026: d.timeout_s & 0xFFFF, 17027: d.soc10}
+
+    def _write_17000(self, address: int, values: list[int]) -> None:
+        """17022-17027 are stored and drive the site's dispatch; the rest of the block is
+        read-only and discarded, as other read-only writes on this firmware are (plausible)."""
+        b, d = self.b17, self.site.dispatch
+        for addr, val in self._dispatch_regs().items():   # the current state, then the write
+            b[addr - B17_START] = val
+        for i, v in enumerate(values):
+            if address + i in B17_CONTROL:
+                b[address + i - B17_START] = int(v) & 0xFFFF
+        new = {"enabled": b[17022 - B17_START] == 1, "mode": b[17023 - B17_START],
+               "watts": b[17024 - B17_START],
+               "timeout_s": (b[17025 - B17_START] << 16) | b[17026 - B17_START],
+               "soc10": b[17027 - B17_START]}
+        changes = {k: v for k, v in new.items() if getattr(d, k) != v}
+        if changes:
+            self.site.update_dispatch(**changes)
+        control = [a for a in range(address, address + len(values)) if a in B17_CONTROL]
+        self.write_log.append((address, list(values), "applied" if len(control) == len(values)
+                               else "discarded" if not control else "partly applied"))
 
     REJECT_KEYS = {"model", "point", "abs_gt", "gt", "lt", "code"}
 
