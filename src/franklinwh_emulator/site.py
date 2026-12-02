@@ -2096,7 +2096,8 @@ class Site:
                 r.enabled = False
 
     def _expire_dispatch(self, ts: float) -> None:
-        # Plausible, not measured: timeout expiry hasn't been tested on the aGate (#157).
+        # Measured (V12R02B60D00, one site, #157): on expiry DispEna goes 1 -> 0 and the dispatch
+        # stops; DispMod/DispW/DispTmOut/DispSoC keep their values (DispTmOut doesn't count down).
         d = self.dispatch
         if d.deadline is not None and ts >= d.deadline:
             d.deadline = None

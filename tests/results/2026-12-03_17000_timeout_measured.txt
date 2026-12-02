@@ -1,0 +1,12 @@
+#388 follow-up: 17000 timeout expiry and the hold at the target are measured (franklinwh-modbus #157 live test, 2026-12-03, V12R02B60D00, one site). Wording + one test assertion; behaviour unchanged.
+
+Break check: expiry also resetting DispMod -> test_timeout_releases_the_dispatch fails (new assertion).
+
+$ pytest -q
+919 passed, 1 skipped, 44 warnings in 62.77s (0:01:02)
+
+$ mkdocs build --strict
+INFO    -  Documentation built in 0.40 seconds
+
+$ check_pii.py --scan
+✅ SUCCESS: No PII leaks found!

@@ -130,6 +130,8 @@ def test_timeout_releases_the_dispatch(v12, clock):
     assert r1(c, EN) == 1 and s16(r1(c, 17010)) == -1000
     clock.advance(2)
     assert r1(c, EN) == 0 and s16(r1(c, 17010)) == 0
+    # Measured (franklinwh-modbus #157): the other settings keep their values, no countdown.
+    assert c.read(MOD, 5) == [1, 1000, 0, 600, 1000]
 
 
 def test_m704_wins_over_the_dispatch(v12, clock):
