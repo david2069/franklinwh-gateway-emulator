@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- V12 profile: registers 17000–17099, with the 17022–17027 battery dispatch that franklinwh-modbus 0.16.0b1 uses (franklinwh-modbus#157; one site, V12R02B60D00). Writes charge, discharge or hold the battery until DispSoC is reached, and 15016 reads 6 while dispatching. An enabled M704 wins. The read-only points follow the site model. Timeout expiry releasing the dispatch is plausible, not measured. Other profiles still answer exception 2 (#388). See docs/emulated.md.
+- V12 profile: registers 17000–17099, with the 17022–17027 battery dispatch that franklinwh-modbus 0.16.0b1 uses (franklinwh-modbus#157; one site, V12R02B60D00). Writes charge, discharge or hold the battery until DispSoC is reached, and 15016 reads 6 while dispatching. An enabled M704 wins. The read-only points follow the site model. At the target the battery holds at 0 W, and when the timeout expires DispEna goes to 0 and the other settings keep their values, both as measured. A discharge target above the SoC is unknown and holds 0 W. Other profiles still answer exception 2 (#388). See docs/emulated.md.
 
 ### Fixed
 - Direct Connect 1405: the docs no longer call the full-block write behaviour (`BBBackupSoc` applies, min/max stay 0) proven on 2026-09-14. franklinwh-direct-connect-api 0.6.2 says that test has no raw record or firmware, so it is plausible. The behaviour is unchanged (#386).
