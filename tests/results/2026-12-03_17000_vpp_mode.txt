@@ -1,0 +1,12 @@
+#388 follow-up: the 17000 dispatch reports VPP over Direct Connect (1707 ibgRunStatus 9, 1301 name empty), as an M704 force does. Basis: franklinwh-modbus stepped charge on the reference aGate, 2026-12-03 (app shows 'VPP Mode'; DC fields not read, so assumed). Same run: 4 of 4 grid-only charges at 2000-5000 W held ~-30 W standby at the target with 17022 = 1.
+
+Break check: vpp_active() without the dispatch -> test_17000_dispatch_reports_programme_9_and_empty_name fails.
+
+$ pytest -q
+920 passed, 1 skipped, 44 warnings in 62.86s (0:01:02)
+
+$ mkdocs build --strict
+INFO    -  Documentation built in 0.39 seconds
+
+$ check_pii.py --scan
+✅ SUCCESS: No PII leaks found!

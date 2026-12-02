@@ -207,7 +207,8 @@ class DcPayloads:
         zeros = [0] * len(ENERGY_CHANNELS)
         return _ok(
             # During an M704 force the name is empty; run_status still follows the battery (#91).
-            mode=pid, name="" if self.site.remote.enabled else name, electricity_type=1,
+            # The 17000 dispatch is taken to read the same (the app shows "VPP Mode"; #388).
+            mode=pid, name="" if self.site.vpp_active() else name, electricity_type=1,
             run_status=s.run_status,
             p_uti=round(s.grid_w, 1), p_sun=round(s.solar_w, 1), p_gen=round(s.generator_w, 1),
             p_fhp=round(s.battery_w, 1), p_load=round(s.load_w, 1),
@@ -361,8 +362,9 @@ class DcPayloads:
         i_grid = round(abs(s.grid_w) / va, 1) if va > 1 else 0.0
         # No energyMode on V12R02B30D06 (the DC library documents it from the cloud payload).
         # 9 while an M704 force is on: measured on the reference aGate during a Modbus WSet force
-        # (fwh-direct-connect-bridge docs/RUN_STATUS_AND_MODE.md §4, 2026-10-12; #91).
-        return _ok(ibgRunStatus=9 if self.site.remote.enabled else pid, name="", electricity_type=1, dspRunstatus=4,
+        # (fwh-direct-connect-bridge docs/RUN_STATUS_AND_MODE.md §4, 2026-10-12; #91). The 17000
+        # dispatch is taken to read the same: the app shows "VPP Mode" for it, the fields unread (#388).
+        return _ok(ibgRunStatus=9 if self.site.vpp_active() else pid, name="", electricity_type=1, dspRunstatus=4,
                    solarRelayStatus=int(relays["proximal"]), pvRelay2=int(relays["remote1"]),
                    loadRelay1Stat=0, loadRelay2Stat=0,
                    # A relay with no circuit behind it (circuit 3 on a two-circuit aGate, every
