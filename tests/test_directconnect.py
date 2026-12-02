@@ -369,6 +369,20 @@ def test_force_reports_programme_9_and_empty_name(gw, dc, body, direction, via):
     assert dc.power_flow()["name"] == before_pf["name"] and gateway_state(gw)["force"] is None
 
 
+def test_17000_dispatch_reports_programme_9_and_empty_name(gw, dc):
+    """#388: the app shows "VPP Mode" during a 17000 dispatch (reference aGate, 2026-12-03); the
+    DC fields are taken to read as during an M704 force."""
+    before_rs, before_pf = dc.ibg_run_status(), dc.power_flow()
+    c = RawClient(*gw.address)
+    assert c.write(17027, 950) == "ok" and c.write(17024, 1000) == "ok"
+    assert c.write(17023, 1) == "ok" and c.write(17022, 1) == "ok"
+    assert dc.ibg_run_status()["ibgRunStatus"] == 9 and dc.power_flow()["name"] == ""
+    assert c.write(17022, 0) == "ok"
+    assert dc.ibg_run_status()["ibgRunStatus"] == before_rs["ibgRunStatus"]
+    assert dc.power_flow()["name"] == before_pf["name"]
+    c.close()
+
+
 def test_no_deprecated_library_name():
     """#133: the client library removes the `franklinwh_local` alias in 0.6.0."""
     import re

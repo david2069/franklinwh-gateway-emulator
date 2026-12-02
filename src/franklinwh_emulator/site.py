@@ -1383,6 +1383,11 @@ class Site:
         direction = "discharge" if t > 0 else "charge" if t < 0 else "standby"
         return {"direction": direction, "via": via, "target_w": round(t)}
 
+    def vpp_active(self) -> bool:
+        """Remote battery control is on: an M704 force, or the 17000 dispatch (the app shows
+        "VPP Mode" for it, reference aGate 2026-12-03, franklinwh-modbus #157)."""
+        return self.remote.enabled or self.dispatch.active()
+
     def _dispatch_target(self) -> float:
         """Requested battery power (internal sign, + = discharge) under the 17000 dispatch: the
         battery stopped at DispSoC both ways on the reference aGate (franklinwh-modbus #157)."""
