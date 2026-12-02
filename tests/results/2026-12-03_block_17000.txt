@@ -1,0 +1,30 @@
+#388: V12 registers 17000-17099 and the 17022-17027 battery dispatch
+
+$ pytest -q tests/test_block_17000.py
+10 passed, 1 skipped in 0.11s
+
+$ pytest -q tests/test_block_17000.py -k library  (franklinwh-modbus PR #158 source, feat/157-dispatch-17000, on PYTHONPATH)
+1 passed, 10 deselected in 0.02s
+
+Break check:
+- site dispatch disabled (dispatching = False): 4 failed (charge/discharge stop at target, release/standby, timeout)
+- block_17000=False on the V12 profile: 8 failed
+
+End to end: franklinwh-modbus PR #158 FranklinWHController.send_command(backend="17000") against the emulator (V12 profile, manual clock, solar and load 0, SoC 60 %):
+  M702 WMaxRtg reads 0; using 5000W [approved workaround #114 B3: rating fallback]
+  connect True
+  charge True Command Sent (17000, experimental): charge 1000W to 95% SoC, device timeout 1800s
+  status {'enabled': True, 'mode': 1, 'mode_name': 'Charge', 'power_w': 1000, 'timeout_s': 1800, 'target_soc_pct': 95.0, 'battery_power_w': -1000, 'battery_soc_pct': 60.0, 'battery_state': 1, 'battery_state_name': 'Charging'}
+  site battery_w -1000 15016 6
+  release True 17000 dispatch released
+  status {'enabled': False, 'mode': 0, 'mode_name': 'Not set', 'power_w': 0, 'timeout_s': None, 'target_soc_pct': 20.0, 'battery_power_w': 0, 'battery_soc_pct': 60.0, 'battery_state': 0, 'battery_state_name': 'Standby'}
+  site battery_w 0
+
+$ pytest -q (full suite)
+919 passed, 1 skipped, 44 warnings in 63.23s (0:01:03)
+
+$ mkdocs build --strict
+INFO    -  Documentation built in 0.40 seconds
+
+$ check_pii.py --scan
+✅ SUCCESS: No PII leaks found!

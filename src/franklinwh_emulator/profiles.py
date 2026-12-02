@@ -70,6 +70,9 @@ class Profile:
     reserve_16001: str = "self"              # "self" reserve | the "active" mode's reserve
     wsetpct_max_abs_raw: int | None = None   # 704.WSetPct writes beyond ±this raw: exception 3
     refuse_charge: bool = False              # negative 704.WSet / WSetPct writes: exception 3
+    # Registers 17000-17099 with the 17022-17027 battery dispatch (franklinwh-modbus #157,
+    # registers/franklinwh_17000.json: one site, V12R02B60D00). False: exception 2 there.
+    block_17000: bool = False
 
     # -- Direct Connect ----------------------------------------------------------
     dc_pload_dup_bug: bool = True            # 1304 p_load repeats p_fhp (DEF-1303-PLOAD-DUP)
@@ -105,6 +108,7 @@ PROFILES: dict[str, Profile] = {
         # (ext_15500_15501_pv_installed).
         manufacturer="FranklinWH",
         ext_static=((15018, 5000), (15019, 5000), (15500, 1), (15501, 0)),
+        block_17000=True,                # franklinwh-modbus #157 (not in firmware_quirks.json)
     ),
     "spec": Profile(
         name="spec",
