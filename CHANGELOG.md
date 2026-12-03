@@ -5,6 +5,9 @@
 ### Added
 - V12 profile: registers 17000–17099, with the 17022–17027 battery dispatch that franklinwh-modbus 0.16.0b1 uses (franklinwh-modbus#157; one site, V12R02B60D00). Writes charge, discharge or hold the battery until DispSoC is reached, and 15016 reads 6 while dispatching. An enabled M704 wins. The read-only points follow the site model. At the target the battery holds at 0 W, and when the timeout expires DispEna goes to 0 and the other settings keep their values, both as measured. A discharge target above the SoC is unknown and holds 0 W. While it runs, Direct Connect reports VPP (1707 `ibgRunStatus` 9, empty 1301 `name`), as during an M704 force; the app shows "VPP Mode". Other profiles still answer exception 2 (#388). See docs/emulated.md.
 
+### Changed
+- docs/DIRECT_CONNECT.md lists the 37 Direct Connect cmdTypes the emulator does not serve (they answer `reason:4`), with what franklinwh-direct-connect-api records for each on the aGate (#393).
+
 ### Fixed
 - Direct Connect on the default V12R02B60D00 profile: 1302 carries `v2lModeEnable`/`v2lRunState`, 1902 the eight V2L keys and 1702 `csipAuxFallbackExportLimit`, the keys franklinwh-direct-connect-api read on that firmware (41, 42 and 23 keys; one site, 2026-11-26). The library's `accessories()` now finds V2L reported. A full 1701 write on that profile includes the new key (#392).
 - Direct Connect login on V12R02B30D06 profiles: the reply carries `deviceType` 0 and `threePhasePvPower` 0, 23 keys as franklinwh-direct-connect-api decoded from the app capture of that firmware (was 21) (#395).

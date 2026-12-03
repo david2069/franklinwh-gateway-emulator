@@ -1,0 +1,8 @@
+#393: docs list the 37 Direct Connect cmdTypes the emulator does not serve (reason:4)
+Source of the list: franklinwh-direct-connect-api baseline review 2026-12-03 (library 0.7.0, emulator 4986f39); re-checked here by test_not_covered_cmdtypes_answer_reason_4.
+
+## Full suite
+921 passed, 1 skipped
+
+## Break check: 1111 given a handler
+test_not_covered_cmdtypes_answer_reason_4 failed (1 failed)

@@ -69,6 +69,27 @@ both emulators.
 1727 mode set (`opt:3`) gets `opt:3`, reads get `opt:0`. Measured in an app capture of the
 reference aGate (1409, 1723, 1725, 1727 and the reads; one site); applied to every cmdType here.
 
+## Not covered
+
+franklinwh-direct-connect-api's catalogue lists 69 read cmdTypes. **These 37 are not emulated**:
+they answer `result:1, reason:4`, the aGate's reply for an unsupported cmdType. That reply here
+means only that the emulator does not serve them, not that the aGate refuses them. The library's
+baseline review of 2026-12-03 (library 0.7.0, emulator 4986f39) found the same list on both profiles (#393).
+
+| cmdTypes | What the library records on the aGate (its catalogue and backlog, not re-measured here) |
+|---|---|
+| 1111, 1117 | read on V12R02B60D00 on 2026-11-26 (Wi-Fi/AP config; network interfaces) |
+| 1113, 1121 | connectivity and cloud config; 1113 timed out once on V12R02B60D00 |
+| 1109, 1115 | Wi-Fi scan; installer/user config |
+| 1103 | `reason:-2` without `devNum` in the request |
+| 1123 | the aGate serial with `reason:-2` |
+| 1203, 1211–1229, 1253–1277 | grid-compliance blocks (only 1251 is served, minimally) |
+| 1401 | smart-circuit fields, writes refused with `-2` |
+| 1501, 1503 | OTA status: idle `reason:5` and `reason:8` |
+| 1801, 1827 | battery charge-inhibit thresholds; IBG DSP/main state |
+
+A test, an add-on or a bridge that calls one of these is not verified by an emulator run.
+
 ## Error behaviour (as on the real aGate)
 
 - 1725 with `opt` ≠ 1, and 1727 with `opt` ≠ 3: **no reply** (the client times out).
