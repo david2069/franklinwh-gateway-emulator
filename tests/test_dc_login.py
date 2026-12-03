@@ -74,3 +74,18 @@ def test_one_entry_per_apower():
 def test_unknown_dc_firmware_refused():
     with pytest.raises(ValueError, match="dc_firmware 'V9': no Direct Connect versions"):
         get_profile("agate-v10r01b04d00", dc_firmware="V9")
+
+
+def test_b65_versions_are_the_capture():
+    """#410: V12R02B65D00 1102/1834 versions from franklinwh-direct-connect-api's read-only
+    capture of 2026-12-03 (one sample, one aPower), relayed by the library session."""
+    gw = make_gateway(None, seed=7, profile="agate-v12r02b60d00-candidate",
+                      quirks={"dc_firmware": "V12R02B65D00_261113"})
+    h = gw.dc.payloads.handlers
+    m = h[1101]({"opt": 0})
+    assert (m["IBG_VER"], m["APP_VER"], m["AWS_VER"], m["SL_VER"], m["protocolVer"]) == (
+        "V12R02B65D00_261113", "V12R00B17D00_261106", "V12R00B16D00_261106", "V12R02B12D00",
+        "V1.12.02")
+    assert (m["INV_VER"], m["BMS_VER"], m["PE_HW_VER"]) == (["V12R02B15D00"], ["V11R50B07D00"], [2])
+    v = h[1833]({"opt": 0, "id": 1})
+    assert (v["ibg_iot"], v["ibg_local"]) == ("V12R00B16D00_261106", "V12R00B17D00_261106")

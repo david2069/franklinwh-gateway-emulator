@@ -1,0 +1,24 @@
+#410 phase 1: Direct Connect firmware V12R02B65D00_261113
+Key sets: franklinwh-direct-connect-api 0.8.0 keysets.json (read-only capture 2026-12-03, one sample each).
+Versions: the same capture's 1102 and 1834 values, relayed by the library session 2026-12-04 (serials withheld).
+
+## tests/test_dc_keysets.py + tests/test_dc_login.py
+tests/test_dc_keysets.py::test_every_dc_firmware_has_key_sets PASSED     [ 11%]
+tests/test_dc_keysets.py::test_replies_match_the_recorded_key_sets[agate-v10r01b04d00-None] PASSED [ 22%]
+tests/test_dc_keysets.py::test_replies_match_the_recorded_key_sets[agate-v12r02b60d00-candidate-None] PASSED [ 33%]
+tests/test_dc_keysets.py::test_replies_match_the_recorded_key_sets[agate-v12r02b60d00-candidate-V12R02B65D00_261113] PASSED [ 44%]
+tests/test_dc_login.py::test_v12_b60_reply_matches_the_recorded_one PASSED [ 55%]
+tests/test_dc_login.py::test_default_profile_is_the_2026_10_07_capture PASSED [ 66%]
+tests/test_dc_login.py::test_one_entry_per_apower PASSED                 [ 77%]
+tests/test_dc_login.py::test_unknown_dc_firmware_refused PASSED          [ 88%]
+tests/test_dc_login.py::test_b65_versions_are_the_capture PASSED         [100%]
+============================== 9 passed in 0.05s ===============================
+
+## Break checks (each reverted)
+- B65 entry without v2l_keys:
+E       AssertionError: 1301 read: missing ['v2lModeEnable', 'v2lRunState'] extra [] kinds {} codes {}
+- B65 APP_VER set back to B60's:
+1 failed, 4 passed in 0.04s
+
+## Full suite
+933 passed, 1 skipped, 44 warnings in 63.11s (0:01:03)
