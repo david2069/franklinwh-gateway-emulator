@@ -643,3 +643,20 @@ def test_not_covered_cmdtypes_answer_reason_4(gw):
     assert len(NOT_COVERED) == 37
     for cmd in NOT_COVERED:
         assert cmd not in p.handlers and p.unhandled(cmd) == {"opt": 0, "result": 1, "reason": 4}, cmd
+
+
+@pytest.mark.parametrize("profile, on_grid", [("agate-v10r01b04d00", 2), ("agate-v12r02b60d00-candidate", 0)])
+def test_offgrid_state_follows_the_firmware(clock, profile, on_grid):
+    """#394: on-grid reads 2 on V12R02B30D06 (app capture, 9 reads) and 0 on later firmware
+    (V12R02B65D00 live read); islanded 1; the write reply carries the block with 0."""
+    gw = make_gateway(clock, profile=profile)
+    p = gw.dc.payloads
+    assert p.offgrid({"opt": 0})["offgridState"] == on_grid
+    w = p.offgrid({"opt": 1, "offgridSet": 1, "offgridSoc": 10})
+    assert {k: w[k] for k in ("offgridSet", "offgridSoc", "offgridState")} == \
+        {"offgridSet": 1, "offgridSoc": 10, "offgridState": 0}
+    clock.advance(1)
+    assert p.offgrid({"opt": 0})["offgridState"] == 1
+    p.offgrid({"opt": 1, "offgridSet": 0, "offgridSoc": 10})
+    clock.advance(1)
+    assert p.offgrid({"opt": 0})["offgridState"] == on_grid

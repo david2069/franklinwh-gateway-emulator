@@ -547,6 +547,10 @@ class DcPayloads:
                    genRelayOpen=int(gen.usable and not s.gen_relay_closed))
 
     def offgrid(self, req: dict) -> dict:
+        """1723 → 1724. offgridState: 1 islanded; on-grid per firmware (2 on V12R02B30D06, 0 on
+        later firmware; #394). The write reply carries the block with offgridState 0, as both
+        write replies in the V12R02B30D06 app capture did (franklinwh-direct-connect-api
+        catalog.OFFGRID_STATE); assumed for later firmware."""
         site = self.site
         if req.get("opt") == 1:
             if "offgridSoc" in req:
@@ -554,10 +558,12 @@ class DcPayloads:
                 site.config.offgrid_floor_soc = float(self.offgrid_soc)
             if "offgridSet" in req:
                 site.request_offgrid(bool(req["offgridSet"]))
-            return _ok()
+            return _ok(offgridSet=int(site.offgrid_requested), offgridSoc=self.offgrid_soc,
+                       offgridState=0)
         s = site.step()
+        on_grid = DC_FIRMWARE[self.gw.profile.dc_firmware]["offgrid_state_on_grid"]
         return _ok(offgridSet=int(site.offgrid_requested), offgridSoc=self.offgrid_soc,
-                   offgridState=0 if s.grid_connected else 1)
+                   offgridState=on_grid if s.grid_connected else 1)
 
     def solar_pv(self, req: dict) -> dict:
         s = self.site.step()
