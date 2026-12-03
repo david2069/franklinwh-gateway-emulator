@@ -1,0 +1,8 @@
+#395: V12R02B30D06 login reply 21 -> 23 keys (deviceType 0, threePhasePvPower 0)
+Source: franklinwh-direct-connect-api docs/FIRMWARE_MAP.md §2 (both firmware: deviceType 0, threePhasePvPower 0) and §3 (1102 login 23 keys -> 27 keys), from the decoded app capture of V12R02B30D06_260304.
+
+## Full suite
+920 passed, 1 skipped
+
+## Break check: extra {} on V12R02B30D06
+FAILED tests/test_dc_login.py::test_default_profile_is_the_2026_10_07_capture (1 failed, 3 passed)

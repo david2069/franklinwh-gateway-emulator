@@ -150,7 +150,9 @@ DC_FIRMWARE: dict[str, dict] = {
         "SL_VER": "V12R02B07D81", "METER_VER": "V12R00B11D00", "SyHdVersion": 102,
         "per_apower": {"FPGA_VER": "V12R01B00D00", "DCDC_VER": "V12R02B07D01", "INV_VER": "V12R02B09D03",
                        "BMS_VER": "V11R50B03D00", "BL_VER": "V11R06B00D00", "TH_VER": "V11R02B01D00"},
-        "extra": {},
+        # 23 keys with deviceType 0 and threePhasePvPower 0 (franklinwh-direct-connect-api
+        # docs/FIRMWARE_MAP.md §2-3, the decoded app capture of this firmware) (#395).
+        "extra": {"deviceType": 0, "threePhasePvPower": 0},
         # 1702 limit keys: no gridImportLimit on this firmware (fwh-local capture, 4 replies) (#228).
         "install_limits": ("kwRatePower", "gridSoftLimit", "gridHardLimit"),
     },
