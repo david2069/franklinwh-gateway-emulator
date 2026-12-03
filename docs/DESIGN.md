@@ -119,8 +119,9 @@ remains a *test* dependency for the client side.
 
 ### Quirk profiles
 
-`agate-v12r02b60d00-candidate` (the default) is the firmware the reference aGate runs since
-2026-10-20, measured on one site ([emulated](emulated.md)). `agate-v10r01b04d00` reproduces the
+`agate-v12r02b60d00-candidate` (the default) is the firmware the reference aGate ran from
+2026-10-20 to about 2026-12-03, measured on one site ([emulated](emulated.md)).
+`agate-v12r02b65d00-candidate` is its current firmware, mostly assumed from V12R02B60D00 (#410). `agate-v10r01b04d00` reproduces the
 earlier, documented firmware (see the README). `spec` is a well-behaved SunSpec DER, so clients
 can be tested against all of them. Every flag can be overridden per
 gateway.

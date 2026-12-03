@@ -22,11 +22,11 @@ def test_basis_ids_exist_in_the_file():
     assert not missing
 
 
-def _unbacked(name, p, quirks):
+def _unbacked(name, p, quirks, honour_assumed=True):
     """(field, behaviour) pairs the profile asserts with no documented or measured observation."""
     out = []
     for field in QUIRK_BASIS:
-        if not _asserts(p, field) or (name, field) in QUIRK_ASSUMED:
+        if not _asserts(p, field) or (honour_assumed and (name, field) in QUIRK_ASSUMED):
             continue
         for bid in QUIRK_BASIS[field][1]:
             if not any(o["status"] in ACTIONABLE for o in quirks.get(bid, [])):
@@ -43,13 +43,14 @@ def test_profile_asserts_only_documented_or_measured(name):
 
 
 def test_assumptions_are_still_unmeasured():
-    """An assumption must go once the file measures it, so the profile follows the file."""
+    """An assumption must go once the file measures it, so the profile follows the file. A
+    setting backed by several behaviours stays assumed until all of them are measured."""
     stale = []
     for (name, field), _why in QUIRK_ASSUMED.items():
-        quirks = quirks_for(PROFILES[name].firmware) or {}
-        for bid in QUIRK_BASIS[field][1]:
-            if any(o["status"] in ACTIONABLE for o in quirks.get(bid, [])):
-                stale.append((name, field, bid))
+        p = PROFILES[name]
+        missing = _unbacked(name, p, quirks_for(p.firmware) or {}, honour_assumed=False)
+        if not any(f == field for f, _ in missing):
+            stale.append((name, field))
     assert stale == []
 
 
