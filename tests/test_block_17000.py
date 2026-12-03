@@ -5,6 +5,7 @@ import struct
 
 import pytest
 from conftest import RawClient, make_gateway
+from franklinwh_emulator.site import MODE_BACKUP, MODE_SELF, MODE_TOU
 
 V12 = "agate-v12r02b60d00-candidate"
 WSETENA, WSETMOD, WSET = 318, 319, 320
@@ -64,9 +65,20 @@ def test_block_reads_at_rest(v12):
     assert [at[a] for a in (EN, MOD, W, TMO, TMO + 1, SOC)] == [0, 0, 0, 0xFFFF, 0xFFFF, 200]
     assert (at[17016], at[17033], s16(at[17034]), at[17035], at[17036]) == (1000, 2200, -3000, 90, 80)
     assert at[17001] == at[17028] == 1
-    assert at[17065] == 50                                     # AU site: 50 Hz nominal
+    assert at[17065] == 200                                    # active reserve 20 %, 0.1 %
     assert all(at[a] == 0 for a in range(17066, 17100))
     assert c.read(17099, 2) == ("exc", 2)                      # the block ends at 17099
+
+
+@pytest.mark.parametrize("mode, reserve", [(MODE_SELF, 5), (MODE_TOU, 15), (MODE_BACKUP, 100)])
+def test_17065_is_the_active_reserve(v12, clock, mode, reserve):
+    """franklinwh-modbus #168: ActResvPct, the active mode's reserve in 0.1 % (= 16001 x 10;
+    50 in Self-Consumption, 130 in SED on V12R02B65D00, one site)."""
+    gw, c = v12
+    gw.site.self_reserve, gw.site.tou_reserve = 5, 15
+    gw.site.set_native_mode(mode)
+    clock.advance(1)
+    assert r1(c, 16001) == reserve and r1(c, 17065) == reserve * 10
 
 
 def test_live_points_follow_the_site(v12, clock):
