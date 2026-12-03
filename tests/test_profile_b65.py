@@ -1,4 +1,4 @@
-"""#410: the agate-v12r02b65d00-candidate profile. franklinwh-modbus 0.16.0b2 measures, on
+"""#410: the agate-v12r02b65d00-candidate profile. franklinwh-modbus 0.16.0 measures, on
 V12R02B65D00 (one site): M704 WSet charge refused with exception 3, 16001 the active reserve,
 M713 SoC in whole percent; its 17000 map lists charge and discharge as tested."""
 
@@ -29,6 +29,6 @@ def test_measured_behaviour(clock):
     assert PROFILES[B65].soc_whole_percent
 
 
-def test_not_the_default_until_franklinwh_modbus_0_16_0():
+def test_default_since_franklinwh_modbus_0_16_0():
     """Owner, 2026-12-04: the default switches at franklinwh-modbus 0.16.0 final, not the beta."""
-    assert DEFAULT_PROFILE == "agate-v12r02b60d00-candidate"
+    assert DEFAULT_PROFILE == B65

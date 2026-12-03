@@ -100,7 +100,7 @@ defaults:
 gateways:
   - id: home                     # the control API's and UI's name for it
     seed: 7                      # seeds the serial and derived values (repeatable runs)
-    profile: agate-v12r02b60d00-candidate   # firmware to emulate
+    profile: agate-v12r02b65d00-candidate   # firmware to emulate
     apower_units: 2              # two aPowers: 27.2 kWh, 10 kW
     initial_soc: 60
     native_mode: 2               # Self-Consumption
@@ -143,7 +143,7 @@ The tables below come from `validate.config_schema()`; a test checks every key i
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `profile` | string | `agate-v12r02b60d00-candidate` | firmware profile (profiles.py): agate-v12r02b60d00-candidate (default), agate-v12r02b65d00-candidate, agate-v10r01b04d00, spec |
+| `profile` | string | `agate-v12r02b65d00-candidate` | firmware profile (profiles.py): agate-v12r02b65d00-candidate (default), agate-v12r02b60d00-candidate, agate-v10r01b04d00, spec |
 | `quirks` | object | `{}` | overrides of the profile's switches |
 | `native_mode` | integer | `2` | Modbus 15507 numbering: 1 Emergency Backup, 2 Self-Consumption, 3 TOU (Direct Connect and the cloud number them differently) |
 | `self_reserve` | integer | `20` | Self-Consumption reserve, % |

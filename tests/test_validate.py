@@ -65,7 +65,7 @@ def test_us_canada_example_adds_its_homes_to_the_example_fleet():
                       tuple(c.get("name") for c in g.get("loads") or ()),
                       tuple(sorted((g.get("utility") or {}).items())), g.get("native_mode")))
     assert len(set(looks)) == len(looks)                  # every home different (#338)
-    assert {x[0] for x in looks} == {"agate-v10r01b04d00", "agate-v12r02b60d00-candidate"}
+    assert {x[0] for x in looks} == {"agate-v10r01b04d00", "agate-v12r02b65d00-candidate"}
     assert {x[1] for x in looks} == {100, 101, 103, 104}
     assert any(len(set(x[2])) > 1 for x in looks)         # mixed aPowers
     assert all(any(x[i] for x in looks) and not all(x[i] for x in looks) for i in (3, 4, 5, 6, 7, 8))
@@ -173,7 +173,7 @@ def test_au_nz_example_has_two_different_homes_per_place():
               s.native_mode) for g, s in zip(homes, sites)]
     assert len(set(looks)) == len(looks)
     assert {c for x in looks for c in x[1]} == {2, 7} and any(len(set(x[1])) > 1 for x in looks)
-    assert {x[0] for x in looks} == {"agate-v10r01b04d00", "agate-v12r02b60d00-candidate"}
+    assert {x[0] for x in looks} == {"agate-v10r01b04d00", "agate-v12r02b65d00-candidate"}
     modes = [s.native_mode for s in sites]
     assert {1, 2, 3} <= set(modes)
     backup = [g for g in homes if g.get("native_mode") == 1]
@@ -278,12 +278,12 @@ def test_configuration_page_lists_every_key_and_its_example_is_valid():
 
 
 def test_default_profile_is_v12():
-    """#126: the default follows the reference aGate since 2026-10-20."""
+    """#126, #410: the default follows the reference aGate (V12R02B65D00 since about 2026-12-03)."""
     from franklinwh_emulator.gateway import Gateway, GatewayConfig
     gw = Gateway(GatewayConfig(seed=7))
-    assert gw.profile.name == "agate-v12r02b60d00-candidate"
-    assert gw.device.image.get(1, "Vr") == "V12R02B60D00"
-    assert config_schema()["profile"]["default"] == "agate-v12r02b60d00-candidate"
+    assert gw.profile.name == "agate-v12r02b65d00-candidate"
+    assert gw.device.image.get(1, "Vr") == "V12R02B65D00"
+    assert config_schema()["profile"]["default"] == "agate-v12r02b65d00-candidate"
 
 
 def test_same_seed_or_serial_is_flagged():
