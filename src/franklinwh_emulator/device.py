@@ -299,8 +299,6 @@ class AGateDevice:
             e[addr - EXT_START] = _u16(val)
         if p.islanded_15016 is not None:
             e[15016 - EXT_START] = p.islanded_15016 if not s.grid_connected else _DIAG_STATIC[15016]
-        if p.block_17000:
-            self._refresh_17000(s, solar_q, v_ln10, ll.get("VL1L2", v_ln10))
         self.hires[0] = _u16(int(round(s.load_w)))
         if p.reserve_16001 == "active":
             r16001 = {MODE_BACKUP: 100, MODE_TOU: site.tou_reserve}.get(site.native_mode,
@@ -308,11 +306,14 @@ class AGateDevice:
         else:
             r16001 = site.self_reserve
         self.hires[1] = _u16(r16001)
+        if p.block_17000:
+            self._refresh_17000(s, solar_q, v_ln10, ll.get("VL1L2", v_ln10), r16001)
         # 16002: the reference read 20 with both reserves at 5 % and TOU at 15 %; 20 is
         # 1406 BBBackupSoc (candidate, franklinwh-modbus#18), not the TOU reserve.
         self.hires[2] = _u16(20)
 
-    def _refresh_17000(self, s: Snapshot, solar_q: int, v_ln10: int, apower_v10: int) -> None:
+    def _refresh_17000(self, s: Snapshot, solar_q: int, v_ln10: int, apower_v10: int,
+                       reserve: float) -> None:
         """17000-17099 from the site, per franklinwh-modbus registers/franklinwh_17000.json
         (one site, one aPower). Its status for each point is in the comments."""
         from .dc_payloads import _cell_mv
@@ -343,7 +344,7 @@ class AGateDevice:
             17055: img.get(701, "VL1") or v_ln10,          # CONFIRMED: = M701 VL1
             17058: int(round(s.hz * 100)),                 # CONFIRMED: = M701 Hz, 0.01 Hz
             17059: img.get(701, "WL1") or 0,               # CONFIRMED: = M701 WL1
-            17065: int(round(site.grid.nominal_hz)),       # GUESS: nominal Hz (50 seen)
+            17065: int(round(reserve * 10)),               # CONSISTENT: active reserve, 0.1 % (= 16001 x 10)
         }.items():
             self.b17[addr - B17_START] = _u16(val)
         # 17004 (UNKNOWN: always negative on the reference) isn't modelled; it reads 0.

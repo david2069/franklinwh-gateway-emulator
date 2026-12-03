@@ -1,0 +1,9 @@
+#407: V12 17065 = active reserve x 10 (franklinwh-modbus #168 ActResvPct, develop 1c8588d)
+Source: franklinwh-modbus map; one site, SED vs Self-Consumption scan on V12R02B65D00 (130 vs 50, = 16001 x 10).
+
+## tests/test_block_17000.py
+13 passed, 1 skipped in 0.11s
+## Break check (17065 back to nominal Hz)
+3 failed, 10 passed, 1 skipped in 0.12s
+## Full suite
+931 passed, 1 skipped, 44 warnings in 64.30s (0:01:04)
