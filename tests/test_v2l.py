@@ -100,3 +100,43 @@ def test_allow_charging_to_apower(clock):
 def test_charge_apower_defaults_on_as_the_app_shows(clock):
     from franklinwh_emulator.v2l import V2L as Model
     assert Model.from_dict({"circuit": 1}).charge_apower is True
+
+
+B60_V2L_1901 = {"v2LModeEnable", "v2LRunState", "v2LCarRatedPower", "v2LModeCtrl", "v2LStartTimeout",
+                "v2lAccessMethod", "v2lChargeEna", "v2lOutVoltLevel"}
+
+
+def test_b60_direct_connect_carries_the_v2l_keys(clock):
+    """#392: V12R02B60D00 adds two V2L keys to 1302 and eight to 1902 (franklinwh-direct-connect-api
+    BACKLOG INFO-FW-B60-KEYMAP: 41 and 42 keys, one live read); earlier firmware has none."""
+    plain = make_gateway(clock, seed=7).dc.payloads                          # B60, no V2L
+    pf, gen = plain.power_flow({"opt": 0}), plain.generator({"opt": 0})
+    assert len(pf) == 41 and (pf["v2lModeEnable"], pf["v2lRunState"]) == (0, 0)
+    assert len(gen) == 42 and B60_V2L_1901 <= set(gen)
+    assert {k: gen[k] for k in B60_V2L_1901} == {                            # the values read there
+        "v2LModeEnable": 0, "v2LRunState": 0, "v2LCarRatedPower": 5000, "v2LModeCtrl": 0,
+        "v2LStartTimeout": 300, "v2lAccessMethod": 0, "v2lChargeEna": 1, "v2lOutVoltLevel": 0}
+    gw = gateway(clock)
+    run(gw, clock, 2)
+    p = gw.dc.payloads
+    assert (p.power_flow({"opt": 0})["v2lRunState"], p.generator({"opt": 0})["v2LRunState"]) == (1, 1)
+    gen = p.generator({"opt": 0})
+    assert (gen["v2LModeEnable"], gen["v2LCarRatedPower"], gen["v2lChargeEna"]) == (1, 2200, 0)
+    apply(gw, "grid", {"available": False})
+    run(gw, clock, 5)
+    assert p.power_flow({"opt": 0})["v2lRunState"] == 2                      # Active
+    old = make_gateway(clock, seed=7, profile="agate-v10r01b04d00").dc.payloads
+    assert not any("v2l" in k.lower() for k in (*old.power_flow({"opt": 0}), *old.generator({"opt": 0})))
+
+
+def test_b60_generator_write_without_the_v2l_keys_keeps_them(clock):
+    """Measured on V12R02B60D00 (FIRMWARE_MAP §6, 2026-11-26): a 1901 write that leaves out the V2L
+    keys is applied and does not reset them."""
+    gw = gateway(clock)
+    p = gw.dc.payloads
+    block = {k: v for k, v in p.generator({"opt": 0}).items()
+             if k in gw.site.generator.block}
+    block["genStartElec"] = 21
+    assert p.generator({"opt": 1, **block})["result"] == 0
+    gen = p.generator({"opt": 0})
+    assert gen["genStartElec"] == 21 and (gen["v2LModeEnable"], gen["v2LCarRatedPower"]) == (1, 2200)

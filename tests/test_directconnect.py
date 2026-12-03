@@ -241,6 +241,7 @@ def test_payload_shapes_match_reference_capture(gw):
                "longitude", "postcode"},
         1831: {"opt", "result", "reason", "devNum", "devMap"},
     }
+    real[1301] |= {"v2lModeEnable", "v2lRunState"}       # the default B60 profile adds these (#392)
     for cmd, keys in real.items():
         assert set(p.handlers[cmd]({"opt": 0})) == keys, cmd
     ml = p.handlers[1725]({"opt": 1})
@@ -585,7 +586,8 @@ def test_1701_install_profile_from_the_site(clock):
     r = p.handlers[1701]({"opt": 0})
     assert (r["electricSupply"], r["airSwitchCur"], r["gridExportEnable"], r["isPcsDischgEn"]) == (63, 100, 1, 1)
     assert r["fhpRatePower"] == r["genRatePower"] == r["solarInstallState"] == 0
-    limits = {"kwRatePower": 2000, "gridSoftLimit": 2000, "gridHardLimit": -1, "gridImportLimit": -1}
+    limits = {"kwRatePower": 2000, "gridSoftLimit": 2000, "gridHardLimit": -1, "gridImportLimit": -1,
+              "csipAuxFallbackExportLimit": -1}
     assert p.handlers[1701]({"opt": 1, "kwRatePower": 2000})["reason"] == -2      # full block only
     assert p.handlers[1701]({"opt": 1, **limits})["result"] == 0
     assert p.handlers[1701]({"opt": 0})["kwRatePower"] == -1                       # Debug Mode off
@@ -600,7 +602,7 @@ def test_1701_install_profile_from_the_site(clock):
 
 def test_1702_key_set_follows_the_firmware(clock):
     """#228: V12R02B30D06 sends no gridImportLimit (fwh-local capture, 4 replies); V12R02B60D00
-    adds it; ratedGridHz reads 1."""
+    adds it and csipAuxFallbackExportLimit (23 keys, #392); ratedGridHz reads 1."""
     measured = {"airSwitchCur", "electricSupply", "electricSys", "fhpRatePower", "genRatePower",
                 "gridExportEnable", "gridHardLimit", "gridPhaseConSet", "gridPhaseSeqSet",
                 "gridSoftLimit", "isPcsDischgEn", "isThreePhaseInstall", "kwRatePower",
@@ -612,7 +614,7 @@ def test_1702_key_set_follows_the_firmware(clock):
     assert old.handlers[1701]({"opt": 1, "kwRatePower": 1, "gridSoftLimit": 1,
                                "gridHardLimit": -1})["result"] == 0     # full block on this firmware
     new = make_gateway(clock, profile="agate-v12r02b60d00-candidate").dc.payloads
-    assert set(new.handlers[1701]({"opt": 0})) == measured | {"gridImportLimit"}
+    assert set(new.handlers[1701]({"opt": 0})) == measured | {"gridImportLimit", "csipAuxFallbackExportLimit"}
 
 
 def test_locked_power_limits_are_acknowledged_not_stored(clock):
@@ -621,7 +623,8 @@ def test_locked_power_limits_are_acknowledged_not_stored(clock):
     gw = make_gateway(clock, site={"power_limits": "locked"})
     gw.set_debug_mode(True)
     p = gw.dc.payloads
-    block = {k: 2000 for k in ("kwRatePower", "gridSoftLimit", "gridHardLimit", "gridImportLimit")}
+    block = {k: 2000 for k in ("kwRatePower", "gridSoftLimit", "gridHardLimit", "gridImportLimit",
+                               "csipAuxFallbackExportLimit")}
     assert p.handlers[1701]({"opt": 1, **block})["result"] == 0
     assert p.handlers[1701]({"opt": 0})["kwRatePower"] == -1
     assert gateway_state(gw)["power_limits"] == "locked"

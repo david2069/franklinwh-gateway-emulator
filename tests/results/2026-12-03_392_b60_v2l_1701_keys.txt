@@ -1,0 +1,18 @@
+#392: B60D00 profile Direct Connect keys (1301 V2L x2, 1901 V2L x8, 1701 csipAuxFallbackExportLimit)
+Source of the measured key sets: franklinwh-direct-connect-api BACKLOG INFO-FW-B60-KEYMAP (live read 2026-11-26, one site) and tests/test_generator_writes.py V2L_B60 values.
+
+## Full suite (.venv, DC API 0.5.0)
+922 passed, 1 skipped, 44 warnings in 62.08s (0:01:02)
+
+## Break check: v2l_keys False on the B60 profile
+5 failed, 76 passed (test_v2l x2, test_generator x2, test_directconnect capture test)
+
+## End to end, released franklinwh-direct-connect-api 0.7.0, loopback, port 0
+library 0.7.0
+no V2L v2l: {'reported': True, 'installed': False} generator installed: False
+no V2L keys 1302/1902/1702: 41 42 23 csipAux -1
+V2L v2l: {'reported': True, 'installed': True} generator installed: False
+V2L keys 1302/1902/1702: 41 42 23 csipAux -1
+
+## Full suite, library 0.7.0 (scratch venv)
+922 passed, 1 skipped

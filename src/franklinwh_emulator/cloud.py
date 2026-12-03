@@ -89,6 +89,7 @@ from .dc_payloads import DcPayloads
 from .models import AUNZ, NA
 from .server import MQTT_BAD_REPLIES
 from .site import MODE_BACKUP, MODE_SELF, MODE_TOU
+from .v2l import RUN_STATE as V2L_RUN_STATE
 
 if TYPE_CHECKING:
     from .gateway import Gateway
@@ -128,7 +129,6 @@ MIN_RESERVE, MAX_RESERVE = 5, 100
 STORM_WRITES = {"weather/switchStorm": {"stormEn": (0, 1)},
                 "weather/setAdvanceBackupTime": {"advanceBackupTime": (30, 300)},
                 "weather/setStormNotice": {"stormNoticeEn": (0, 1), "advanceTime": (5, 30)}}
-V2L_RUN_STATE = {"Disabled": 0, "Standby": 1, "Active": 2}   # franklinwh-cloud v2lRunState
 
 
 class CloudError(Exception):
