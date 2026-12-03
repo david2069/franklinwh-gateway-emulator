@@ -162,8 +162,13 @@ DC_FIRMWARE: dict[str, dict] = {
         "SL_VER": "V12R02B12D00", "METER_VER": "V12R00B11D00", "SyHdVersion": 102,
         "per_apower": {"FPGA_VER": "V12R01B00D00", "DCDC_VER": "V12R02B10D00", "INV_VER": "V12R02B15D00",
                        "BMS_VER": "V11R50B07D00", "BL_VER": "V11R06B00D00", "TH_VER": "V11R02B01D00"},
-        # 1702 adds gridImportLimit (-1) on this firmware (bridge session raw read, 2026-10-24) (#228).
-        "install_limits": ("kwRatePower", "gridSoftLimit", "gridHardLimit", "gridImportLimit"),
+        # 1702 adds gridImportLimit (-1) on this firmware (bridge session raw read, 2026-10-24) (#228)
+        # and csipAuxFallbackExportLimit (franklinwh-direct-connect-api BACKLOG INFO-FW-B60-KEYMAP,
+        # live read 2026-11-26; its value is not recorded: -1 like the others, plausible) (#392).
+        "install_limits": ("kwRatePower", "gridSoftLimit", "gridHardLimit", "gridImportLimit",
+                           "csipAuxFallbackExportLimit"),
+        # 1302 and 1902 carry V2L keys on this firmware (the same live read, #392).
+        "v2l_keys": True,
         "extra": {"deviceType": 0, "threePhasePvPower": 0, "PE_HW_VER": [2], "BMS_MAIN_HW_VER": [0],
                   "BMS_BL_HW_VER": [0], "BMS_TH_HW_VER": [0]},
         # result 0, reason 0: fwh-local's live read of 2026-10-31, the same request, confirmed

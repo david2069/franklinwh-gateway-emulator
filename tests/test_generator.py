@@ -136,6 +136,11 @@ def test_operating_windows_gate_auto_start():
     assert after(s, clock, 300).gen_state == 0         # 00:05: outside 11:00–23:59
 
 
+# V12R02B60D00, the default profile, adds these to 1902 (#392).
+B60_V2L = {"v2LModeEnable", "v2LRunState", "v2LCarRatedPower", "v2LModeCtrl", "v2LStartTimeout",
+           "v2lAccessMethod", "v2lChargeEna", "v2lOutVoltLevel"}
+
+
 def test_kwh_gen_and_direct_connect_payloads():
     gw = Gateway(GatewayConfig(setup="in-service", seed=7, site=SiteConfig(
         seed=7, tz_offset_hours=10, initial_soc=10,
@@ -153,7 +158,7 @@ def test_kwh_gen_and_direct_connect_payloads():
     g = p.handlers[1901]({"opt": 0})
     assert g["genStat"] == 1 and g["genpowerGen"] == 4200 and g["genRatedPower"] == 6000
     assert set(BLOCK_DEFAULTS) | {"opt", "result", "reason", "genStat", "power", "curr", "volt",
-                                  "freq", "genpowerGen"} == set(g)
+                                  "freq", "genpowerGen"} | B60_V2L == set(g)
     assert p.handlers[1709]({"opt": 0})["genRelayOpen"] == 0
     assert p.handlers[1901]({"opt": 1, "genCloseElec": 90})["reason"] == -2   # partial refused
     full = {k: v for k, v in g.items() if k not in ("opt", "result", "reason")}
@@ -171,7 +176,7 @@ def test_reference_1902_key_set():
             "manoFre", "manoDate", "manoStartTime", "manoTime", "manoManExit"}
     gw = Gateway(GatewayConfig(setup="in-service", seed=7))
     out = DcPayloads(gw).handlers[1901]({"opt": 0})
-    assert set(out) == real
+    assert set(out) == real | B60_V2L                     # the default B60 profile adds these (#392)
     assert (out["genEn"], out["genStartElec"], out["genCloseElec"], out["startDelTime"]) == (0, 20, 80, 1800)
 
 

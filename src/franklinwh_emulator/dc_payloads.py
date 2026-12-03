@@ -24,6 +24,7 @@ from franklinwh_direct_connect_api.synthetic import MODE_IDS, SyntheticSite
 
 from .profiles import DC_FIRMWARE
 from .site import MODE_BACKUP, MODE_SELF, MODE_TOU
+from .v2l import RUN_STATE as V2L_RUN_STATE
 
 if TYPE_CHECKING:
     from .gateway import Gateway
@@ -89,7 +90,7 @@ class DcPayloads:
         # 1701). A write stores them; nothing enforces them (enforcement untested on the aGate).
         # Which keys exist depends on the firmware (DC_FIRMWARE install_limits, #228).
         self.install_limits = {"kwRatePower": -1, "gridSoftLimit": -1, "gridHardLimit": -1,
-                               "gridImportLimit": -1}
+                               "gridImportLimit": -1, "csipAuxFallbackExportLimit": -1}
         self.handlers: dict[int, Callable[[dict], Any]] = {
             1101: self.login, 1105: self.device_check, 1831: self.battery_modules,
             1119: self.network_switches, 1201: self.time_location, 1205: self.der_comms,
@@ -137,6 +138,17 @@ class DcPayloads:
 
     def fhp_sn(self, dev_id: int) -> str:
         return self.synth.apower_serial(dev_id)
+
+    def v2l_flags(self) -> dict | None:
+        """V2L installed and its run state on firmware that reports them (V12R02B60D00: 1301 and
+        1901 carry them; franklinwh-direct-connect-api BACKLOG INFO-FW-B60-KEYMAP, one site, #392),
+        valued as the cloud reports them. None on firmware without the keys."""
+        if not DC_FIRMWARE[self.gw.profile.dc_firmware].get("v2l_keys"):
+            return None
+        v2l = self.site.v2l
+        run = V2L_RUN_STATE[v2l.state(not self.site.grid_relay_closed,
+                                      self.site.generator.relay_closed)] if v2l else 0
+        return {"enable": int(bool(v2l and v2l.enabled)), "run": run}
 
     @staticmethod
     def _dev_id(req: dict) -> int | None:
@@ -224,6 +236,8 @@ class DcPayloads:
             elecnet_state=0 if s.grid_connected else 1, slaver_stat=4, infi_status=[0] * n,
             pro_load=[0, 0, 0], genStat=s.gen_state, cd_alm=0, ent=0,
             offgridreason=0 if s.grid_connected else (2 if s.trip_reason == "requested" else 1),
+            **({"v2lModeEnable": v2l["enable"], "v2lRunState": v2l["run"]}
+               if (v2l := self.v2l_flags()) else {}),
         )
 
     def energy_history(self, req: dict) -> dict:
@@ -635,6 +649,17 @@ class DcPayloads:
                 out[f"charge{n}{f}"] = b[f"charge{n}{f}"]
         for k in ("oilmanoEn", "manoFre", "manoDate", "manoStartTime", "manoTime", "manoManExit"):
             out[k] = b[k]
+        if v2l := self.v2l_flags():
+            # As read on V12R02B60D00 on 2026-11-26 (franklinwh-direct-connect-api
+            # tests/test_generator_writes.py V2L_B60, one site, #392). v2LCarRatedPower follows the
+            # vehicle chosen in the app (6000 custom, 3300 listed there): here the V2L's max_w;
+            # v2lChargeEna is taken to be "Allow charging to aPower?" (plausible, not tested).
+            # A write leaving them out keeps them, as measured; a write of them is not stored.
+            car = self.site.v2l
+            out.update(v2LModeEnable=v2l["enable"], v2LRunState=v2l["run"],
+                       v2LCarRatedPower=int(car.max_w) if car else 5000, v2LModeCtrl=0,
+                       v2LStartTimeout=300, v2lAccessMethod=0,
+                       v2lChargeEna=int(car.charge_apower) if car else 1, v2lOutVoltLevel=0)
         return out
 
     # -- DER comms (Modbus + CSIP-AUS) ---------------------------------------------------------

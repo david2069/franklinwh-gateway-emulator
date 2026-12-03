@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 KEYS = {"enabled", "circuit", "ev_kwh", "ev_soc", "max_w", "min_soc", "charge_apower"}
 DISABLED, STANDBY, ACTIVE = "Disabled", "Standby", "Active"
+RUN_STATE = {DISABLED: 0, STANDBY: 1, ACTIVE: 2}       # franklinwh-cloud v2lRunState
 
 
 @dataclass
