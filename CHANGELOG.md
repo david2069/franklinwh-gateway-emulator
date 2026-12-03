@@ -7,6 +7,7 @@
 
 ### Fixed
 - Direct Connect on the default V12R02B60D00 profile: 1302 carries `v2lModeEnable`/`v2lRunState`, 1902 the eight V2L keys and 1702 `csipAuxFallbackExportLimit`, the keys franklinwh-direct-connect-api read on that firmware (41, 42 and 23 keys; one site, 2026-11-26). The library's `accessories()` now finds V2L reported. A full 1701 write on that profile includes the new key (#392).
+- Direct Connect login on V12R02B30D06 profiles: the reply carries `deviceType` 0 and `threePhasePvPower` 0, 23 keys as franklinwh-direct-connect-api decoded from the app capture of that firmware (was 21) (#395).
 - Direct Connect 1405: the docs no longer call the full-block write behaviour (`BBBackupSoc` applies, min/max stay 0) proven on 2026-09-14. franklinwh-direct-connect-api 0.6.2 says that test has no raw record or firmware, so it is plausible. The behaviour is unchanged (#386).
 
 ## 0.3.3 (2026-11-25)

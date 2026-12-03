@@ -55,8 +55,9 @@ def test_default_profile_is_the_2026_10_07_capture():
         ["V12R01B00D00"], ["V12R02B07D01"], ["V12R02B09D03"], ["V11R50B03D00"], ["V11R06B00D00"],
         ["V11R02B01D00"])
     assert (m["result"], m["reason"]) == (0, 0)
-    for k in ("deviceType", "threePhasePvPower", "PE_HW_VER"):     # first recorded on V12R02B60D00
-        assert k not in m
+    # 23 keys: B60's without the four HW lists (franklinwh-direct-connect-api FIRMWARE_MAP §3, #395).
+    # The order is taken from B60 (not compared there).
+    assert list(m) == V12_B60_KEYS[:-4] and (m["deviceType"], m["threePhasePvPower"]) == (0, 0)
     assert (d["ibg_ver"], d["ibg_iot"], d["ibg_local"]) == (
         "V12R02B30D06_260304", "V12R00B06D04_260304", "V12R00B07D04_260205")
 
