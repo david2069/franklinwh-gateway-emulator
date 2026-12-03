@@ -4,6 +4,7 @@
 
 ### Added
 - V12 profile: registers 17000–17099, with the 17022–17027 battery dispatch that franklinwh-modbus 0.16.0b1 uses (franklinwh-modbus#157; one site, V12R02B60D00). Writes charge, discharge or hold the battery until DispSoC is reached, and 15016 reads 6 while dispatching. An enabled M704 wins. The read-only points follow the site model. At the target the battery holds at 0 W, and when the timeout expires DispEna goes to 0 and the other settings keep their values, both as measured. A discharge target above the SoC is unknown and holds 0 W. While it runs, Direct Connect reports VPP (1707 `ibgRunStatus` 9, empty 1301 `name`), as during an M704 force; the app shows "VPP Mode". Other profiles still answer exception 2 (#388). See docs/emulated.md.
+- `tests/test_dc_keysets.py` checks every aGate profile's Direct Connect replies against the key sets franklinwh-direct-connect-api 0.8.0 recorded for its firmware (`data/keysets.json`): keys, kinds and opt/result/reason codes. V12R02B30D06: 11 reads and 2 writes; V12R02B60D00: 11 reads. All match. The dev extra now needs that library version. See docs/DIRECT_CONNECT.md "Recorded key sets" (#402).
 
 ### Changed
 - docs/DIRECT_CONNECT.md lists the 37 Direct Connect cmdTypes the emulator does not serve (they answer `reason:4`), with what franklinwh-direct-connect-api records for each on the aGate (#393).

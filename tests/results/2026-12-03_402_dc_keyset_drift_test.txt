@@ -1,0 +1,23 @@
+#402 phase 2: Direct Connect replies vs franklinwh-direct-connect-api 0.8.0 data/keysets.json
+Library: 0.8.0 from PyPI. Emulator branch dc-keyset-drift-test on main 7381a75.
+
+## tests/test_dc_keysets.py
+============================== 3 passed in 0.03s ===============================
+
+## Break checks (each reverted)
+## break: s/offgridState=on_grid if/offgridState=str(on_grid) if/
+E       AssertionError: 1723 read: missing [] extra [] kinds {'offgridState': ('number', 'string')} codes {}
+E       assert not ["1723 read: missing [] extra [] kinds {'offgridState': ('number', 'string')} codes {}"]
+E       AssertionError: 1723 read: missing [] extra [] kinds {'offgridState': ('number', 'string')} codes {}
+E       assert not ["1723 read: missing [] extra [] kinds {'offgridState': ('number', 'string')} codes {}"]
+## break: s/return {"opt": 3, "result": 0}/return {"opt": 3, "result": 0, "x": 1}/
+E       AssertionError: 1727 write: missing [] extra ['x'] kinds {} codes {}
+E       assert not ["1727 write: missing [] extra ['x'] kinds {} codes {}"]
+1 failed, 2 passed in 0.03s
+## break: 1901 without v2lOutVoltLevel
+E       AssertionError: 1901 read: missing ['v2lOutVoltLevel'] extra [] kinds {} codes {}
+E       assert not ["1901 read: missing ['v2lOutVoltLevel'] extra [] kinds {} codes {}"]
+1 failed, 2 passed in 0.03s
+
+## Full suite
+928 passed, 1 skipped, 44 warnings in 62.84s
