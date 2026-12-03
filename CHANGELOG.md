@@ -9,6 +9,7 @@
 - docs/DIRECT_CONNECT.md lists the 37 Direct Connect cmdTypes the emulator does not serve (they answer `reason:4`), with what franklinwh-direct-connect-api records for each on the aGate (#393).
 
 ### Fixed
+- Direct Connect 1724 `offgridState` on-grid follows the firmware: 2 on V12R02B30D06 profiles, as the library's app capture recorded, and 0 on V12R02B60D00 profiles (plausible; 0 was read on V12R02B65D00). The 1723 write reply now carries `offgridSet`, `offgridSoc` and `offgridState` 0, as recorded (#394).
 - Direct Connect on the default V12R02B60D00 profile: 1302 carries `v2lModeEnable`/`v2lRunState`, 1902 the eight V2L keys and 1702 `csipAuxFallbackExportLimit`, the keys franklinwh-direct-connect-api read on that firmware (41, 42 and 23 keys; one site, 2026-11-26). The library's `accessories()` now finds V2L reported. A full 1701 write on that profile includes the new key (#392).
 - Direct Connect login on V12R02B30D06 profiles: the reply carries `deviceType` 0 and `threePhasePvPower` 0, 23 keys as franklinwh-direct-connect-api decoded from the app capture of that firmware (was 21) (#395).
 - Direct Connect 1405: the docs no longer call the full-block write behaviour (`BBBackupSoc` applies, min/max stay 0) proven on 2026-09-14. franklinwh-direct-connect-api 0.6.2 says that test has no raw record or firmware, so it is plausible. The behaviour is unchanged (#386).

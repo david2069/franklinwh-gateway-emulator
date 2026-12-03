@@ -1,0 +1,42 @@
+#394: 1724 offgridState on-grid per firmware; 1723 write reply carries the block
+Sources: franklinwh-direct-connect-api PR #69 data/keysets.json (B30D06 app capture 2026-06-19: 1723 read + write key sets) and catalog.OFFGRID_STATE (on-grid 2 in 9 reads; write replies 0); live read 2026-12-03 15:28 AEDT on V12R02B65D00 (on-grid 0, emulator #394).
+
+## Full suite
+925 passed, 1 skipped
+
+## Break checks
+B30 on-grid value set to 0: test_offgrid_state_follows_the_firmware[agate-v10r01b04d00-2] failed (1 failed, 1 passed)
+Old 1723 handler restored: both parametrisations failed (2 failed)
+
+## Drift check of the emulator against PR #69's keysets.json (scratch script, not committed)
+== agate-v10r01b04d00 V12R02B30D06_260304
+1101 ok 23
+1109 NOT SERVED; recorded 3
+1111 NOT SERVED; recorded 8
+1113 NOT SERVED; recorded 12
+1117 NOT SERVED; recorded 23
+1119 ok 7
+1301 ok 39
+1409 ok 39
+1411 ok 21
+1701 ok 21
+1723 ok 6
+1725 ok 4
+1829 ok 4
+1901 ok 34
+1903 ok 24
+== agate-v12r02b60d00-candidate V12R02B60D00_260924
+1101 ok 27
+1111 NOT SERVED; recorded 8
+1117 NOT SERVED; recorded 23
+1119 ok 7
+1301 ok 41
+1409 ok 39
+1411 ok 21
+1701 ok 23
+1723 ok 6
+1725 ok 4
+1829 ok 4
+1901 ok 42
+1903 ok 24
+== kinds

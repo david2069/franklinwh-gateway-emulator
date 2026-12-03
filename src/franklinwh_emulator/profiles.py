@@ -153,6 +153,9 @@ DC_FIRMWARE: dict[str, dict] = {
         # 23 keys with deviceType 0 and threePhasePvPower 0 (franklinwh-direct-connect-api
         # docs/FIRMWARE_MAP.md §2-3, the decoded app capture of this firmware) (#395).
         "extra": {"deviceType": 0, "threePhasePvPower": 0},
+        # 1724 offgridState while on-grid: 2 in 9 reads of the app capture of this firmware
+        # (franklinwh-direct-connect-api data/keysets.json, 2026-06-19) (#394).
+        "offgrid_state_on_grid": 2,
         # 1702 limit keys: no gridImportLimit on this firmware (fwh-local capture, 4 replies) (#228).
         "install_limits": ("kwRatePower", "gridSoftLimit", "gridHardLimit"),
     },
@@ -171,6 +174,9 @@ DC_FIRMWARE: dict[str, dict] = {
                            "csipAuxFallbackExportLimit"),
         # 1302 and 1902 carry V2L keys on this firmware (the same live read, #392).
         "v2l_keys": True,
+        # 1724 offgridState on-grid: not recorded on this firmware. 0, as read on V12R02B65D00
+        # (2026-12-03) and on 2026-10-15 (firmware not recorded): plausible (#394).
+        "offgrid_state_on_grid": 0,
         "extra": {"deviceType": 0, "threePhasePvPower": 0, "PE_HW_VER": [2], "BMS_MAIN_HW_VER": [0],
                   "BMS_BL_HW_VER": [0], "BMS_TH_HW_VER": [0]},
         # result 0, reason 0: fwh-local's live read of 2026-10-31, the same request, confirmed
