@@ -65,7 +65,7 @@ of the reference aGate:
 | Modbus framing, function codes, exception codes for bad addresses and functions | substitute | hand-written server; layout matched the full scan of 2026-10-07 |
 | Register layout and static values, profile `agate-v10r01b04d00` | substitute for that firmware | 589 static points, `tests/data/reference_scan_static_2026-10-07.json` |
 | Writes: M704 obeyed; 15507–15509 acknowledged and discarded; DC 1207 stored | substitute, observed once each on one site | `tests/results/`, private research notes |
-| Direct Connect read payloads | substitute for V12R02B30D06 | captured from the reference site; 37 of the library's 69 catalogued cmdTypes are not covered (`reason:4`, docs/DIRECT_CONNECT.md "Not covered", #393) |
+| Direct Connect read payloads | substitute for V12R02B30D06 | captured from the reference site; keys, kinds and codes match franklinwh-direct-connect-api 0.8.0 `keysets.json` for B30D06 and B60D00 (`tests/test_dc_keysets.py`, #402); 37 of the library's 69 catalogued cmdTypes are not covered (`reason:4`, docs/DIRECT_CONNECT.md "Not covered", #393) |
 | Live extension registers | partial model | 15003, 15011–15013, 15022, 15024/25, 15029–15036, 15040 and 16000 are live, following one site's evidence: candidates, not established (#2, #4); 15514–15516 served as 0, observed once while charging (#3); 15016, 16001/16002 and the rest static or candidate |
 | 17000–17099 block and 17022–17027 dispatch (V12 profile) | model | franklinwh-modbus `registers/franklinwh_17000.json` (#157): one site, one aPower; timeout expiry, the hold at the target and grid charge at 1000–5000 W measured; a discharge target above SoC not measured (#388) |
 | `spec` profile, US split phase, three phase, generator | model | not from a scan |

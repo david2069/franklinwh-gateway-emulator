@@ -90,6 +90,24 @@ baseline review of 2026-12-03 (library 0.7.0, emulator 4986f39) found the same l
 
 A test, an add-on or a bridge that calls one of these is not verified by an emulator run.
 
+## Recorded key sets
+
+franklinwh-direct-connect-api 0.8.0 ships `data/keysets.json`: for each firmware and cmdType, the
+reply keys, each key's kind (number, string, list, …) and the `opt`/`result`/`reason` codes the
+reference aGate returned. `tests/test_dc_keysets.py` sends each recorded exchange to every aGate
+profile and fails on a missing or extra key, a different kind or an unrecorded code (#402).
+
+| Profile | Firmware | Recordings | Checked |
+|---|---|---|---|
+| `agate-v10r01b04d00` | V12R02B30D06_260304 | app capture, 2026-06-19 | 11 reads, the 1723 and 1727 writes |
+| `agate-v12r02b60d00-candidate` | V12R02B60D00_260924 | live reads, 2026-10-31 and 2026-11-26 (derived from B30D06; no codes) | 11 reads |
+
+Recorded but not checked: 1109, 1111, 1113 and 1117 (not served, above) and the 1409 write
+(it needs the whole smart-circuit block, which the file holds as key names only). The file also
+holds V12R02B65D00_261113 (34 reads, one sample each, 2026-12-03); no profile runs that firmware
+yet. A match means the profile conforms to the library version's key sets for that firmware and
+those recording dates, from one site; it says nothing about values.
+
 ## Error behaviour (as on the real aGate)
 
 - 1725 with `opt` ≠ 1, and 1727 with `opt` ≠ 3: **no reply** (the client times out).
