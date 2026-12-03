@@ -8,6 +8,7 @@
 - `tests/test_dc_keysets.py` checks every aGate profile's Direct Connect replies against the key sets franklinwh-direct-connect-api 0.8.0 recorded for its firmware (`data/keysets.json`): keys, kinds and opt/result/reason codes. V12R02B30D06: 11 reads and 2 writes; V12R02B60D00: 11 reads. All match. The dev extra now needs that library version. See docs/DIRECT_CONNECT.md "Recorded key sets" (#402).
 
 ### Changed
+- Tests: franklinwh-modbus pinned to 0.16.0b2 (pre-release; was 0.11.0) for its V12R02B65D00 `firmware_quirks.json` data and the 17000 register map. The 17000 control-register test now runs instead of skipping. The quirks drift check's break test uses a crafted entry, since the file now records measured 15016 values on V12R02B60D00 (#410).
 - Serial wording: the emulator's serials match the Direct Connect library's `SyntheticSite` default; the library's lite `Emulator` uses `MOCKL…`/`MFHPL…` serials since 0.8.0 by design, so they no longer match it. Serials are unchanged (seed 7 still gives `MOCK00073B1612DD272D`) (#405).
 - docs/DIRECT_CONNECT.md lists the 37 Direct Connect cmdTypes the emulator does not serve (they answer `reason:4`), with what franklinwh-direct-connect-api records for each on the aGate (#393).
 
