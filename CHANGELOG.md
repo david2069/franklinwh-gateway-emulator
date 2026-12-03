@@ -7,6 +7,7 @@
 - `tests/test_dc_keysets.py` checks every aGate profile's Direct Connect replies against the key sets franklinwh-direct-connect-api 0.8.0 recorded for its firmware (`data/keysets.json`): keys, kinds and opt/result/reason codes. V12R02B30D06: 11 reads and 2 writes; V12R02B60D00: 11 reads. All match. The dev extra now needs that library version. See docs/DIRECT_CONNECT.md "Recorded key sets" (#402).
 
 ### Changed
+- Serial wording: the emulator's serials match the Direct Connect library's `SyntheticSite` default; the library's lite `Emulator` uses `MOCKL…`/`MFHPL…` serials since 0.8.0 by design, so they no longer match it. Serials are unchanged (seed 7 still gives `MOCK00073B1612DD272D`) (#405).
 - docs/DIRECT_CONNECT.md lists the 37 Direct Connect cmdTypes the emulator does not serve (they answer `reason:4`), with what franklinwh-direct-connect-api records for each on the aGate (#393).
 
 ### Fixed

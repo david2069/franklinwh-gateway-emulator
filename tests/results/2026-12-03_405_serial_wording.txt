@@ -1,0 +1,4 @@
+#405: serial wording vs franklinwh-direct-connect-api 0.8.0 (lite Emulator MOCKL/MFHPL)
+Parity on 0.8.0: mock_serial(7) == SyntheticSite(7).serial == MOCK00073B1612DD272D
+23 passed in 5.85s
+Break check: n/a (wording only; the parity test pins the serial)

@@ -30,8 +30,9 @@ the key sets. See [CALIBRATION.md](CALIBRATION.md#direct-connect-payloads) for w
 Earlier sources: The sources are
 franklinwh-direct-connect-api's test fixtures, `BACKLOG.md` and `docs/PROTOCOL.md`, and
 franklinwh-local-bridge's parsers. Static per-aPower identities (serials, smart-circuit names,
-programme ids) come from the DC library's `SyntheticSite`, so one seed gives the same device on
-both emulators.
+programme ids) come from the DC library's `SyntheticSite`, so one seed gives the same identities
+as its default. The library's lite `Emulator` differs by design (`MOCKL…`/`MFHPL…` serials since
+library 0.8.0).
 
 ## Commands
 
