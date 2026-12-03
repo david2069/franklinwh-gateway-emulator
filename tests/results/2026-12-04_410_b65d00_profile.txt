@@ -1,0 +1,21 @@
+#410 phase 2: profile agate-v12r02b65d00-candidate (franklinwh-modbus 0.16.0b2)
+Measured on B65D00 (firmware_quirks.json): m704_wset_negative_refused, ext_16001_reserve, m713_soc_resolution. Reported only: m704_wset_sign (discharge refused), not modelled.
+Assumed from B60D00 (QUIRK_ASSUMED): base_aliases, write_echo_base0, wsetpct_positive_discharge, wset_positive_charge, tou_reserve_mirrors_self, wsetpct_max_abs_raw, ext_read_end, reversion_inverted, ext_static, refuse_charge (WSetPct half).
+
+## tests
+13 passed in 0.06s
+
+## Break checks (each reverted)
+## break: s/firmware="V12R02B65D00", dc_firmware/firmware="V12R02B65D00", refuse_charge=False, dc_firmware/
+FAILED tests/test_profile_b65.py::test_measured_behaviour - AssertionError: a...
+1 failed, 2 passed in 0.03s
+## break: s/firmware="V12R02B65D00", dc_firmware="V12R02B65D00_261113"/firmware="V12R02B60D00", dc_firmware="V12R02B60D00_260924"/
+FAILED tests/test_profile_b65.py::test_identifies_as_b65 - AssertionError: as...
+1 failed, 2 passed in 0.03s
+## break: a measured setting listed as assumed (B60 reserve_16001)
+E       AssertionError: assert [('agate-v12r...serve_16001')] == []
+E         
+E         Left contains one more item: ('agate-v12r02b60d00-candidate', 'reserve_16001')
+
+## Full suite
+938 passed, 44 warnings in 64.56s (0:01:04)

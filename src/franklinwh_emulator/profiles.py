@@ -1,7 +1,8 @@
 """Quirk profiles: how faithfully to copy the real aGate's Modbus behaviour.
 
-``agate-v12r02b60d00-candidate`` (the default) is the firmware the reference aGate runs
-since 2026-10-20, measured on one site. ``agate-v10r01b04d00`` reproduces what franklinwh-modbus
+``agate-v12r02b60d00-candidate`` (the default) is the firmware the reference aGate ran from
+2026-10-20 to about 2026-12-03, measured on one site. ``agate-v12r02b65d00-candidate`` is the
+firmware it runs since, mostly assumed from V12R02B60D00 (#410). ``agate-v10r01b04d00`` reproduces what franklinwh-modbus
 documents for the earlier firmware V10R01B04D00 (FRANKLINWH_SUNSPEC_QUIRKS.md,
 modbus_capability.json, the PICS cross-reference). ``spec`` is a well-behaved SunSpec DER for
 comparison testing.
@@ -132,6 +133,14 @@ PROFILES: dict[str, Profile] = {
         dc_pload_dup_bug=False,
     ),
 }
+# Candidate: the reference aGate's firmware since about 2026-12-03 (#410). V12R02B60D00's settings;
+# franklinwh-modbus 0.16.0b2 firmware_quirks.json measures M704 charge refused (exception 3),
+# 16001 = the active reserve and M713 SoC in whole percent on this firmware, and its 17000 map
+# lists charge and discharge as tested here. The rest is assumed from V12R02B60D00
+# (QUIRK_ASSUMED). M704 discharge refused is only reported, so it is not modelled.
+PROFILES["agate-v12r02b65d00-candidate"] = replace(
+    PROFILES["agate-v12r02b60d00-candidate"], name="agate-v12r02b65d00-candidate",
+    firmware="V12R02B65D00", dc_firmware="V12R02B65D00_261113")
 DEFAULT_PROFILE = "agate-v12r02b60d00-candidate"
 
 # Direct Connect 1102 login fields per aGate (IBG) firmware, as measured on the reference
@@ -187,7 +196,7 @@ DC_FIRMWARE: dict[str, dict] = {
     # here matches them with V12R02B60D00's settings. Version values: the same capture's 1102
     # and 1834 (one sample, one aPower), relayed by the library session; only APP_VER and AWS_VER
     # differ from V12R02B60D00. offgridState on-grid 0: read on this firmware (2026-12-03, #394).
-    # No profile runs it yet (#410).
+    # agate-v12r02b65d00-candidate runs it (#410).
     "V12R02B65D00_261113": {
         "protocolVer": "V1.12.02", "AWS_VER": "V12R00B16D00_261106", "APP_VER": "V12R00B17D00_261106",
         "SL_VER": "V12R02B12D00", "METER_VER": "V12R00B11D00", "SyHdVersion": 102,
@@ -227,6 +236,15 @@ QUIRK_ASSUMED: dict[tuple[str, str], str] = {
         "no V10 measurement; SunSpec's sign, as measured on V12",
     ("agate-v10r01b04d00", "wsetpct_positive_discharge"):
         "franklinwh-modbus FRANKLINWH_SUNSPEC_QUIRKS.md (V10 era); not in firmware_quirks.json",
+    # V12R02B65D00 (#410): not re-measured on this firmware; as on V12R02B60D00.
+    **{("agate-v12r02b65d00-candidate", f): "as V12R02B60D00; not measured on V12R02B65D00"
+       for f in ("base_aliases", "write_echo_base0", "wsetpct_positive_discharge",
+                 "tou_reserve_mirrors_self", "wsetpct_max_abs_raw", "ext_read_end",
+                 "reversion_inverted", "ext_static")},
+    ("agate-v12r02b65d00-candidate", "wset_positive_charge"):
+        "as V12R02B60D00; on V12R02B65D00 a discharge refused with exception 3 is only reported",
+    ("agate-v12r02b65d00-candidate", "refuse_charge"):
+        "M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's",
 }
 
 
