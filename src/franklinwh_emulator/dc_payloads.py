@@ -3,7 +3,8 @@
 Field names, types and units follow what real aGates return (franklinwh-direct-connect-api
 docs/BACKLOG/test fixtures and franklinwh-local-bridge's parsers; see docs/DIRECT_CONNECT.md).
 Static per-aPower shapes (serials, smart-circuit names, programme ids) come from the DC
-library's ``SyntheticSite`` so a seed yields the same identities on both emulators.
+library's ``SyntheticSite`` so a seed yields the same identities as its default; the
+library's lite ``Emulator`` differs by design (``MOCKL``/``MFHPL`` serials since 0.8.0).
 
 Request semantics copied from the real device:
 * 1725 answers only ``opt:1``; 1727 only ``opt:3`` (other opts: no reply).
