@@ -102,11 +102,13 @@ profile and fails on a missing or extra key, a different kind or an unrecorded c
 |---|---|---|---|
 | `agate-v10r01b04d00` | V12R02B30D06_260304 | app capture, 2026-06-19 | 11 reads, the 1723 and 1727 writes |
 | `agate-v12r02b60d00-candidate` | V12R02B60D00_260924 | live reads, 2026-10-31 and 2026-11-26 (derived from B30D06; no codes) | 11 reads |
+| `agate-v12r02b60d00-candidate` with `quirks: {dc_firmware: V12R02B65D00_261113}` | V12R02B65D00_261113 | read-only capture, 2026-12-03, one sample each | 23 reads |
 
-Recorded but not checked: 1109, 1111, 1113 and 1117 (not served, above) and the 1409 write
-(it needs the whole smart-circuit block, which the file holds as key names only). The file also
-holds V12R02B65D00_261113 (34 reads, one sample each, 2026-12-03); no profile runs that firmware
-yet. A match means the profile conforms to the library version's key sets for that firmware and
+Recorded but not checked: 1103, 1109, 1111, 1113, 1115, 1117, 1121, 1123, 1203, 1401, 1801 and
+1827 (not served, above) and the 1409 write (it needs the whole smart-circuit block, which the
+file holds as key names only). No profile runs V12R02B65D00 yet: its Modbus side waits for
+franklinwh-modbus to release its B65D00 data (#410). Its login and 1834 version values are from
+the same capture (one sample). A match means the profile conforms to the library version's key sets for that firmware and
 those recording dates, from one site; it says nothing about values.
 
 ## Error behaviour (as on the real aGate)
