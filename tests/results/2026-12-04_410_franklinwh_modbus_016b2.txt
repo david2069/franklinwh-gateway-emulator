@@ -1,0 +1,10 @@
+#410: franklinwh-modbus 0.11.0 -> 0.16.0b2 (dev pin)
+Changelogs 0.12.0-0.16.0b2 read. Breaking items checked: 0.13 battery None values, 0.14 persistent socket default, 0.15 EB discharge refusal; none used by emulator tests.
+First run on 0.16.0b2: 1 failed (test_drift_check_catches_a_reported_only_setting: ext_15016_status on V12R02B60D00 now has measured entries), 933 passed.
+
+## After the fix
+934 passed, 44 warnings in 63.52s (0:01:03)
+test_control_registers_match_the_library_map: runs (was skipped on 0.11.0).
+
+## Break check: rule ignoring status (any observation backs a setting)
+1 failed, 4 passed in 0.03s

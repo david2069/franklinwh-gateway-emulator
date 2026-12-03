@@ -22,19 +22,24 @@ def test_basis_ids_exist_in_the_file():
     assert not missing
 
 
-@pytest.mark.parametrize("name", FAITHFUL)
-def test_profile_asserts_only_documented_or_measured(name):
-    p = PROFILES[name]
-    quirks = quirks_for(p.firmware)
-    assert quirks is not None, f"{p.firmware} is not in firmware_quirks.json"
-    unbacked = []
+def _unbacked(name, p, quirks):
+    """(field, behaviour) pairs the profile asserts with no documented or measured observation."""
+    out = []
     for field in QUIRK_BASIS:
         if not _asserts(p, field) or (name, field) in QUIRK_ASSUMED:
             continue
         for bid in QUIRK_BASIS[field][1]:
             if not any(o["status"] in ACTIONABLE for o in quirks.get(bid, [])):
-                unbacked.append((field, bid))
-    assert unbacked == []
+                out.append((field, bid))
+    return out
+
+
+@pytest.mark.parametrize("name", FAITHFUL)
+def test_profile_asserts_only_documented_or_measured(name):
+    p = PROFILES[name]
+    quirks = quirks_for(p.firmware)
+    assert quirks is not None, f"{p.firmware} is not in firmware_quirks.json"
+    assert _unbacked(name, p, quirks) == []
 
 
 def test_assumptions_are_still_unmeasured():
@@ -49,9 +54,12 @@ def test_assumptions_are_still_unmeasured():
 
 
 def test_drift_check_catches_a_reported_only_setting():
-    """Break check: a V12 profile with 15016 = 1 (reported only) must fail the rule."""
+    """Break check: a setting whose behaviour has only "reported" observations fails the rule.
+    The file's own 15016 entries can't serve: since franklinwh-modbus 0.16.0b2 it records
+    measured 15016 values on V12R02B60D00, though 1 = islanded is still only reported."""
     from dataclasses import replace
-    bad = replace(PROFILES["agate-v12r02b60d00-candidate"], islanded_15016=1)
-    quirks = quirks_for(bad.firmware)
-    assert _asserts(bad, "islanded_15016")
-    assert not any(o["status"] in ACTIONABLE for o in quirks["ext_15016_status"])
+    name = "agate-v12r02b60d00-candidate"
+    bad = replace(PROFILES[name], islanded_15016=1)
+    quirks = dict(quirks_for(bad.firmware))
+    quirks["ext_15016_status"] = [{"firmware": bad.firmware, "value": "1", "status": "reported"}]
+    assert ("islanded_15016", "ext_15016_status") in _unbacked(name, bad, quirks)
