@@ -167,7 +167,7 @@ gateways:
     seed: 200
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [4, 4]}
     apower_units: 2
     native_mode: 2
@@ -238,7 +238,7 @@ gateways:
     seed: 203
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [5, 5]}
     apower_units: 2
     native_mode: 2
@@ -265,7 +265,7 @@ gateways:
     seed: 204
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: [3, 3]}
     apower_units: 2
     native_mode: 3
@@ -333,7 +333,7 @@ gateways:
     seed: 207
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: 4}
     apower_units: 1
     native_mode: 3
@@ -358,7 +358,7 @@ gateways:
     seed: 208
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: 3}
     apower_units: 1
     native_mode: 1
@@ -380,7 +380,7 @@ gateways:
     seed: 209
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: [3, 3, 3]}
     apower_units: 3
     native_mode: 3
@@ -425,7 +425,7 @@ gateways:
     seed: 211
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [4, 4]}
     apower_units: 2
     native_mode: 3
@@ -454,7 +454,7 @@ gateways:
     seed: 212
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: 5}
     apower_units: 1
     native_mode: 3
@@ -523,7 +523,7 @@ gateways:
     seed: 215
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: 5}
     apower_units: 1
     native_mode: 3
@@ -549,7 +549,7 @@ gateways:
     seed: 216
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: 4}
     apower_units: 1
     native_mode: 2
@@ -593,7 +593,7 @@ gateways:
     seed: 218
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [3, 3]}
     apower_units: 2
     native_mode: 3
@@ -642,7 +642,7 @@ gateways:
     seed: 220
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: [4, 4, 4]}
     apower_units: 3
     native_mode: 3
@@ -691,7 +691,7 @@ gateways:
     seed: 222
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [3, 3]}
     apower_units: 2
     native_mode: 3
@@ -717,7 +717,7 @@ gateways:
     seed: 223
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: 3}
     apower_units: 1
     native_mode: 2
@@ -738,7 +738,7 @@ gateways:
     seed: 224
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: 3}
     apower_units: 1
     native_mode: 3
@@ -788,7 +788,7 @@ gateways:
     seed: 226
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [3, 3]}
     apower_units: 2
     native_mode: 2
@@ -809,7 +809,7 @@ gateways:
     seed: 227
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: [5, 5]}
     apower_units: 2
     native_mode: 3
@@ -907,7 +907,7 @@ gateways:
     seed: 231
     ac_type: 1
     grid_code: ieee1547-cat3   # plausible for Hawaii (HECO ride-through); not verified
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: 3}
     apower_units: 1
     native_mode: 1
@@ -952,7 +952,7 @@ gateways:
     seed: 233
     ac_type: 1
     grid_code: ieee1547-cat3   # plausible for Hawaii (HECO ride-through); not verified
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: 4}
     apower_units: 1
     native_mode: 2
@@ -975,7 +975,7 @@ gateways:
     seed: 234
     ac_type: 1
     grid_code: ieee1547-cat3   # plausible for Hawaii (HECO ride-through); not verified
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: 5}
     apower_units: 1
     native_mode: 3
@@ -1024,7 +1024,7 @@ gateways:
     seed: 236
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 103, apower: [3, 3]}
     apower_units: 2
     native_mode: 1
@@ -1067,7 +1067,7 @@ gateways:
     seed: 238
     ac_type: 1
     grid_code: ieee1547-cat2
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 104, apower: [4, 4]}
     apower_units: 2
     native_mode: 2
@@ -1131,7 +1131,7 @@ gateways:
   - id: devonport-akl
     seed: 300
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [2, 2]}
     apower_units: 2
     native_mode: 2
@@ -1192,7 +1192,7 @@ gateways:
   - id: hamilton-nz-2
     seed: 303
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [7, 7]}
     apower_units: 2
     native_mode: 2
@@ -1212,7 +1212,7 @@ gateways:
   - id: christchurch-nz
     seed: 304
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [2, 7]}
     apower_units: 2
     native_mode: 3
@@ -1239,7 +1239,7 @@ gateways:
   - id: christchurch-nz-2
     seed: 305
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: 2}
     apower_units: 1
     native_mode: 1
@@ -1259,7 +1259,7 @@ gateways:
   - id: queenstown-nz
     seed: 306
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: 7}
     apower_units: 1
     native_mode: 2
@@ -1298,7 +1298,7 @@ gateways:
   - id: perth-wa
     seed: 308
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [7, 7]}
     apower_units: 2
     native_mode: 3
@@ -1343,7 +1343,7 @@ gateways:
   - id: townsville-qld
     seed: 310
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: 7}
     apower_units: 1
     native_mode: 2
@@ -1387,7 +1387,7 @@ gateways:
   - id: canberra-act
     seed: 312
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [7, 7, 7]}
     apower_units: 3
     native_mode: 3
@@ -1431,7 +1431,7 @@ gateways:
   - id: adelaide-sa
     seed: 314
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: 7}
     apower_units: 1
     native_mode: 2
@@ -1476,7 +1476,7 @@ gateways:
   - id: hobart-tas
     seed: 316
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: 2}
     apower_units: 1
     native_mode: 2
@@ -1495,7 +1495,7 @@ gateways:
   - id: hobart-tas-2
     seed: 317
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [7, 7]}
     apower_units: 2
     native_mode: 2
@@ -1520,7 +1520,7 @@ gateways:
   - id: darwin-nt
     seed: 318
     grid_code: as4777-au-a
-    profile: agate-v12r02b60d00-candidate
+    profile: agate-v12r02b65d00-candidate
     model: {agate: 102, apower: [2, 2]}
     apower_units: 2
     native_mode: 2

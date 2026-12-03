@@ -1,0 +1,22 @@
+#410: default profile agate-v12r02b65d00-candidate; franklinwh-modbus pinned to 0.16.0 final
+Date: 2026-12-04. Emulator branch chore/410-b65-default from main f8e98ad.
+
+Dependency (read before the bump): franklinwh-modbus CHANGELOG 0.16.0 says "No breaking changes".
+Wheel diff 0.16.0b2 -> 0.16.0: firmware_quirks.json identical; registers/franklinwh_17000.json
+differs only in "desc" ("... and is experimental." removed). Code changes (cli, controller,
+register_maps) are not used by the emulator.
+
+Full suite (.venv, franklinwh-modbus 0.16.0):
+938 passed, 44 warnings in 63.71s (0:01:03)
+mkdocs build --strict: exit 0
+
+Break check: DEFAULT_PROFILE set back to agate-v12r02b60d00-candidate:
+FAILED tests/test_directconnect.py::test_login_manifest - AssertionError: ass...
+FAILED tests/test_docs_default_profile.py::test_direct_connect_doc_names_the_default_firmware
+FAILED tests/test_docs_default_profile.py::test_profile_docstrings_name_the_default
+FAILED tests/test_profile_b65.py::test_default_since_franklinwh_modbus_0_16_0
+FAILED tests/test_ui.py::test_state_has_firmware_and_active_reserve - Asserti...
+FAILED tests/test_validate.py::test_us_canada_example_adds_its_homes_to_the_example_fleet
+FAILED tests/test_validate.py::test_default_profile_is_v12 - AssertionError: ...
+7 failed, 931 passed, 44 warnings in 63.77s (0:01:03)
+Restored: suite passes (above).

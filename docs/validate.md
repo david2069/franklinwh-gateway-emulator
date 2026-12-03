@@ -42,7 +42,7 @@ followed by what is allowed where that helps:
 ```text
 my-fleet.yaml: fleet: 6 problems
 my-fleet.yaml: gateways[0].colour: unknown key (every key: docs/configuration.md, or GET /schema gateway_config)
-my-fleet.yaml: gateways[1]: unknown profile 'agate-v9'; choose from ['agate-v10r01b04d00', 'agate-v12r02b60d00-candidate', 'spec']
+my-fleet.yaml: gateways[1]: unknown profile 'agate-v9'; choose from ['agate-v10r01b04d00', 'agate-v12r02b60d00-candidate', 'agate-v12r02b65d00-candidate', 'spec']
 my-fleet.yaml: gateways[1].id: duplicate of gateways[0]
 my-fleet.yaml: gateways[1].seed: gives serial MOCK0001EFC63F0CD0E8, as gateways[0]; clients keyed by serial would collide
 my-fleet.yaml: gateways[2].replay.use: 'ambient' plays ['ambient_temp_c'], which has no values in rec.csv; columns with values: ['solar_w', 'home_w']
@@ -91,7 +91,7 @@ free ports.
 A factory gateway (`setup: factory`, the default for `serve`):
 
 ```text
-agate: Modbus TCP off (factory; enable with Direct Connect 1205 sunsMdEn)  serial=MOCK00073B1612DD272D  profile=agate-v12r02b60d00-candidate  grid=as4777-au-a  legs=L1  modbus_max_connections=1
+agate: Modbus TCP off (factory; enable with Direct Connect 1205 sunsMdEn)  serial=MOCK00073B1612DD272D  profile=agate-v12r02b65d00-candidate  grid=as4777-au-a  legs=L1  modbus_max_connections=1
 agate: Direct Connect on 127.0.0.1:58622  dc_max_connections=None
 control API on http://127.0.0.1:58625/gateways
 ```
@@ -99,7 +99,7 @@ control API on http://127.0.0.1:58625/gateways
 An in-service US split-phase gateway (`--setup in-service --ac-type 1`):
 
 ```text
-agate: Modbus TCP on 127.0.0.1:58623  serial=MOCK0008476C0EFECF6C  profile=agate-v12r02b60d00-candidate  grid=ieee1547-cat2  legs=L1,L2  modbus_max_connections=1
+agate: Modbus TCP on 127.0.0.1:58623  serial=MOCK0008476C0EFECF6C  profile=agate-v12r02b65d00-candidate  grid=ieee1547-cat2  legs=L1,L2  modbus_max_connections=1
 agate: Direct Connect on 127.0.0.1:58624  dc_max_connections=None
 control API on http://127.0.0.1:58626/gateways
 ```

@@ -1,8 +1,8 @@
 """Quirk profiles: how faithfully to copy the real aGate's Modbus behaviour.
 
-``agate-v12r02b60d00-candidate`` (the default) is the firmware the reference aGate ran from
-2026-10-20 to about 2026-12-03, measured on one site. ``agate-v12r02b65d00-candidate`` is the
-firmware it runs since, mostly assumed from V12R02B60D00 (#410). ``agate-v10r01b04d00`` reproduces what franklinwh-modbus
+``agate-v12r02b65d00-candidate`` (the default) is the firmware the reference aGate runs since about
+2026-12-03, mostly assumed from V12R02B60D00 (#410). ``agate-v12r02b60d00-candidate`` is the
+firmware it ran from 2026-10-20 to about 2026-12-03, measured on one site. ``agate-v10r01b04d00`` reproduces what franklinwh-modbus
 documents for the earlier firmware V10R01B04D00 (FRANKLINWH_SUNSPEC_QUIRKS.md,
 modbus_capability.json, the PICS cross-reference). ``spec`` is a well-behaved SunSpec DER for
 comparison testing.
@@ -134,14 +134,14 @@ PROFILES: dict[str, Profile] = {
     ),
 }
 # Candidate: the reference aGate's firmware since about 2026-12-03 (#410). V12R02B60D00's settings;
-# franklinwh-modbus 0.16.0b2 firmware_quirks.json measures M704 charge refused (exception 3),
+# franklinwh-modbus 0.16.0 firmware_quirks.json measures M704 charge refused (exception 3),
 # 16001 = the active reserve and M713 SoC in whole percent on this firmware, and its 17000 map
 # lists charge and discharge as tested here. The rest is assumed from V12R02B60D00
 # (QUIRK_ASSUMED). M704 discharge refused is only reported, so it is not modelled.
 PROFILES["agate-v12r02b65d00-candidate"] = replace(
     PROFILES["agate-v12r02b60d00-candidate"], name="agate-v12r02b65d00-candidate",
     firmware="V12R02B65D00", dc_firmware="V12R02B65D00_261113")
-DEFAULT_PROFILE = "agate-v12r02b60d00-candidate"
+DEFAULT_PROFILE = "agate-v12r02b65d00-candidate"
 
 # Direct Connect 1102 login fields per aGate (IBG) firmware, as measured on the reference
 # aGate (one site, one aPower). ``per_apower`` keys are lists with one entry per aPower:
