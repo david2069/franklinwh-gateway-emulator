@@ -1,6 +1,6 @@
 # Compatibility Matrix: Modbus TCP
 
-> Generated 2026-12-06 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) 0.16.0
+> Generated 2026-12-06 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) 0.16.1
 
 The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every behaviour in its `firmware_quirks.json` (SunSpec model quirks and the extension registers) and every point of its 17000–17099 map, with the emulator's status on each firmware it emulates. Each cell gives the status and, after the dot, the library's best evidence on that firmware. Full means the emulator models it with a profile setting that [`tests/test_quirks_drift.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/tests/test_quirks_drift.py) ties to a measured or documented observation, or (17000 block) a test checks the measured behaviour. One site's measurement is what that site returned, not a FranklinWH specification; this is not a certification. Statuses are defined in the [overview](index.md).
 
@@ -18,7 +18,7 @@ The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every 
 |---|---|---|---|---|---|---|
 | V10R01B04D00 | 2 of 73 (3 %) | 71 of 73 (97 %) | 0 of 73 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) |
 | V12R02B60D00 | 13 of 73 (18 %) | 60 of 73 (82 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
-| V12R02B65D00 | 1 of 73 (1 %) | 72 of 73 (99 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
+| V12R02B65D00 | 2 of 73 (3 %) | 71 of 73 (97 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
 
 A dash means the library records nothing on that firmware and the emulator does not serve it.
 
@@ -88,7 +88,7 @@ A dash means the library records nothing on that firmware and the emulator does 
 | `m701_throttle_points` | M701 ThrotPct (PDU 180, uint16), ThrotSrc (PDU 181, bitfield32) | Partial · measured | Partial · measured | Partial | profile flag `throtpct_unimplemented` = True |
 | `m702_wmax_write` | M702 WMax | Partial | Partial · measured | Partial | profile flag `discard_m702_settings` = True |
 | `m704_wset_negative_refused` | M704 WSet (int32, WSet_SF 0, PDU 320-321 at base 0) | Partial | Full · measured | Partial · measured | V10R01B04D00: `refuse_charge` at its default (False); V12R02B60D00: `refuse_charge`; V12R02B65D00: `refuse_charge` assumed: M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's |
-| `m704_wset_sign` | M704 WSet (int32, WSet_SF 0, PDU 320-321 at base 0) | Partial | Full · measured | Partial · reported | V10R01B04D00: `wset_positive_charge` assumed: no V10 measurement; SunSpec's sign, as measured on V12; V12R02B60D00: `wset_positive_charge`; V12R02B65D00: `wset_positive_charge` assumed: as V12R02B60D00; on V12R02B65D00 a discharge refused with exception 3 is only reported |
+| `m704_wset_sign` | M704 WSet (int32, WSet_SF 0, PDU 320-321 at base 0) | Partial | Full · measured | Full · measured | V10R01B04D00: `wset_positive_charge` assumed: no V10 measurement; SunSpec's sign, as measured on V12; V12R02B60D00: `wset_positive_charge`; V12R02B65D00: `wset_positive_charge` |
 | `m704_wsetpct_accepted_range` | M704 WSetPct (int16, WSetPct_SF -1, PDU 324 at base 0) | Partial · measured | Full · measured | Partial | V10R01B04D00: `refuse_charge` at its default (False); V12R02B60D00: `refuse_charge`; V12R02B65D00: `refuse_charge` assumed: M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's |
 | `m704_wsetpct_sign` | M704 WSetPct (int16, WSetPct_SF -1, PDU 324 at base 0) | Partial | Full · measured | Partial | V10R01B04D00: `wsetpct_positive_discharge` assumed: franklinwh-modbus FRANKLINWH_SUNSPEC_QUIRKS.md (V10 era); not in firmware_quirks.json; V12R02B60D00: `wsetpct_positive_discharge`; V12R02B65D00: `wsetpct_positive_discharge` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 | `m704_wsetrvrttms_reversion` | M704 WSetRvrtTms, WSetPctRvrt | Partial · measured | Full · measured | Partial | V10R01B04D00: `reversion_inverted` at its default (False); V12R02B60D00: `reversion_inverted`; V12R02B65D00: `reversion_inverted` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
@@ -157,5 +157,5 @@ A dash means the library records nothing on that firmware and the emulator does 
 
 ## Sources
 
-- [`firmware_quirks.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.16.0/franklinwh_modbus/firmware_quirks.json) and [`registers/franklinwh_17000.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.16.0/franklinwh_modbus/registers/franklinwh_17000.json) (v0.16.0); [changelog](https://github.com/david2069/franklinwh-modbus/blob/main/CHANGELOG.md); [issues](https://github.com/david2069/franklinwh-modbus/issues); the 17000 registers: [modbus#157](https://github.com/david2069/franklinwh-modbus/issues/157).
+- [`firmware_quirks.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.16.1/franklinwh_modbus/firmware_quirks.json) and [`registers/franklinwh_17000.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.16.1/franklinwh_modbus/registers/franklinwh_17000.json) (v0.16.1); [changelog](https://github.com/david2069/franklinwh-modbus/blob/main/CHANGELOG.md); [issues](https://github.com/david2069/franklinwh-modbus/issues); the 17000 registers: [modbus#157](https://github.com/david2069/franklinwh-modbus/issues/157).
 - Emulator: [`profiles.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/profiles.py) (`QUIRK_BASIS`, `QUIRK_ASSUMED`), [`device.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/device.py); [What is emulated](../emulated.md); test results in [`tests/results/`](https://github.com/david2069/franklinwh-gateway-emulator/tree/main/tests/results); [issues](https://github.com/david2069/franklinwh-gateway-emulator/issues).
