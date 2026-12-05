@@ -1,6 +1,6 @@
 # Compatibility Matrix: Direct Connect
 
-> Generated 2026-12-05 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-direct-connect-api](https://github.com/david2069/franklinwh-direct-connect-api) 0.10.0
+> Generated 2026-12-06 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-direct-connect-api](https://github.com/david2069/franklinwh-direct-connect-api) 0.10.0
 
 Every cmdType the Direct Connect library catalogues, and what the emulator does with it on each firmware it emulates. The emulator **conforms to the documented API** where a row says Full: its reply has the keys, key kinds and opt/result/reason codes the library recorded on the reference aGate for that firmware. It is not a certification, and one site's recording is what that site returned, not a specification. Statuses are defined in the [overview](index.md).
 

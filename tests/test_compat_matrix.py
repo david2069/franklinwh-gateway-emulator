@@ -16,12 +16,12 @@ def test_pages_are_current():
     assert cm.main(["--check"]) == 0, "run: .venv/bin/python scripts/compat_matrix.py"
 
 
-def _rows(section):
-    """(cells, firmware columns) for each row of a section of the Direct Connect page."""
-    text = (cm.OUT / "direct-connect.md").read_text().split(f"## {section}")[1].split("\n## ")[0]
+def _rows(section, page="direct-connect.md"):
+    """(cells, firmware columns) for each row of a section of a page."""
+    text = (cm.OUT / page).read_text().split(f"## {section}")[1].split("\n## ")[0]
     lines = [line for line in text.splitlines() if line.startswith("|")]
     head = [c.strip() for c in lines[0].split("|")]
-    fws = [h for h in head if h.startswith("V12")]
+    fws = [(i, h) for i, h in enumerate(head) if h.startswith("V1")]   # (column, firmware)
     return [[c.strip() for c in line.split("|")] for line in lines[2:]], fws
 
 
@@ -30,7 +30,7 @@ def test_counts_cover_the_whole_catalogue():
     from franklinwh_direct_connect_api.catalog import CATALOG
     rows, fws = _rows("Reads")
     assert sorted(int(r[1]) for r in rows) == sorted(CATALOG)
-    assert all(r[4 + i] in cm.STATUSES for r in rows for i in range(len(fws)))
+    assert all(r[i] in cm.STATUSES for r in rows for i, _ in fws)
 
 
 def test_full_reads_are_the_checked_ones():
@@ -39,7 +39,31 @@ def test_full_reads_are_the_checked_ones():
     data = keysets.load()["firmware"]
     rows, fws = _rows("Reads")
     for r in rows:
-        for i, fw_short in enumerate(fws):
+        for i, fw_short in fws:
             fw = next(f for f in data if f.startswith(fw_short))
-            if r[4 + i] == cm.FULL:
+            if r[i] == cm.FULL:
                 assert "read" in data[fw]["cmds"].get(r[1], {}), r
+
+
+def _quirks():
+    import json
+
+    import franklinwh_modbus
+    return json.loads((Path(franklinwh_modbus.__file__).parent / "firmware_quirks.json").read_text())
+
+
+def test_modbus_rows_cover_every_behaviour():
+    rows, fws = _rows("Behaviours", "modbus.md")
+    assert sorted(r[1].strip("`") for r in rows) == sorted(_quirks()["behaviours"])
+    assert len(fws) == 3
+    assert all(r[i].split(" · ")[0] in (*cm.STATUSES, "—") for r in rows for i, _ in fws)
+
+
+def test_modbus_full_needs_measured_or_documented():
+    """Full is claimed only where the library measured or documented it on that firmware."""
+    rows, fws = _rows("Behaviours", "modbus.md")
+    for r in rows:
+        for i, fw in fws:
+            st, _, ev = r[i].partition(" · ")
+            if st == cm.FULL:
+                assert ev in ("measured", "documented"), (r[1], fw)
