@@ -30,6 +30,7 @@ from typing import Any
 from .clock import Clock, ScaledClock, SystemClock
 from .control import ControlApi
 from .device import AGateDevice
+from .netstate import NetworkState
 from .profiles import DEFAULT_PROFILE, get_profile
 from .server import CloudFaults, Faults, ModbusServer
 from .site import REFERENCE_COUNTERS, Site, SiteConfig
@@ -212,6 +213,7 @@ class Gateway:
         if site.weather is not None and site.weather.fallback:   # #268: a fallback before the log existed
             self.events.add("weather", site.weather.fallback)
         self.device = AGateDevice(self.site, self.profile, serial=self.serial)
+        self.network = NetworkState(self.serial)       # Wi-Fi, interfaces, switches (#393)
         self.faults = Faults()
         self.server = ModbusServer(self.device, cfg.host, cfg.port, self.faults)
         self.server.clients.notify = lambda what, peer: self.events.client("Modbus TCP", what, peer)

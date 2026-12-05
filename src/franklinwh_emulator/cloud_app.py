@@ -17,10 +17,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import hashlib
 import json
 
 from . import cloud_energy, models
+from .netstate import NET_WIFI
 from .site import ALARMS
 from .weather import sun_position
 
@@ -225,7 +225,6 @@ def ai_cache(api, q, body) -> dict:
 
 # -- #337: the next 14 calls ------------------------------------------------------------------
 COUNTRY_NAME = {"AU": "Australia", "US": "United States", "CA": "Canada", "NZ": "New Zealand"}
-NET_WIFI = 3          # currentNetType / connType: 1 Eth0, 2 Eth1, 3 Wi-Fi, 4 4G (franklinwh-cloud)
 
 
 def personal_info(api, q, body) -> dict:
@@ -400,22 +399,9 @@ def _block(api, gw: "Gateway", name: str, default) -> dict:
     return api._app.setdefault((gw.serial, name), default())
 
 
-def _mac(gw: "Gateway", n: int) -> str:
-    h = hashlib.sha256(gw.serial.encode()).hexdigest()
-    return "AA:BB:CC:" + ":".join(h[i:i + 2].upper() for i in (0, 2)) + f":{n:02X}"
-
-
 def _net(api, gw: "Gateway") -> dict:
-    def default():
-        host = 10 + int(hashlib.sha256(gw.serial.encode()).hexdigest(), 16) % 240
-        out = {"currentNetType": NET_WIFI, "wifiDHCP": 1, "wifiMAC": _mac(gw, 1),
-               "wifiStaticIP": f"192.0.2.{host}", "wifiDNS": "192.0.2.1", "wifiGateWay": "192.0.2.1"}
-        for n, nic in ((2, "eth0"), (3, "eth1")):
-            out.update({f"{nic}DHCP": int(nic == "eth1"), f"{nic}MAC": _mac(gw, n),
-                        f"{nic}StaticIP": "0.0.0.0", f"{nic}DNS": "0.0.0.0", f"{nic}GateWay": "0.0.0.0"})
-        return {**out, "operatorMAC": _mac(gw, 4), "operatorDNS": "0.0.0.0", "operatorRSSI": 20,
-                "awsStatus": 1}
-    return _block(api, gw, "net", default)
+    """The network interfaces, shared with Direct Connect 1117 (netstate, #393)."""
+    return gw.network.interfaces
 
 
 SYS_CONFIG_KEYS = ("electricSys", "ratedGridVolt", "ratedGridHz", "electricSupply", "airSwitchCur",
@@ -460,10 +446,9 @@ def led_settings(api, gw, req) -> dict:
 
 
 def wifi_settings(api, gw, req) -> dict:
-    """337 → 338, the aGate's Wi-Fi and its own access point (placeholder names and passwords).
-    opt 1 writes the keys sent."""
-    wifi = _block(api, gw, "wifi", lambda: {"wifi_SSID": "emulator-wifi", "wifi_Pw": "emulator",
-                                            "ap_SSID": "aGate_" + gw.serial[-4:], "ap_Pw": "emulator"})
+    """337 → 338, the aGate's Wi-Fi and its own access point (placeholder names and passwords),
+    shared with Direct Connect 1111 (netstate, #393). opt 1 writes the keys sent."""
+    wifi = gw.network.wifi
     opt = int(req.get("opt", 0))
     if opt == 1:
         wifi.update({k: str(req[k]) for k in wifi if k in req})

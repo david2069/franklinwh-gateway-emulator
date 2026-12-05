@@ -79,8 +79,7 @@ class DcPayloads:
         self.synth = SyntheticSite(gateway.config.seed, gateway.serial)
         self.offgrid_soc = int(self.site.config.offgrid_floor_soc)
         self.flag_1207 = dict(self._UNCONFIRMED[1207])
-        self.network = {"ethernet0NetSwitch": 1, "ethernet1NetSwitch": 0,
-                        "wifiNetSwitch": 1, "4GNetSwitch": 1}
+        self.network = gateway.network.switches   # 1119, shared with the cloud's 341 (#393)
         self.inert_slots = {n: {"Name": f"Circuit {n}", "Mode": 0, "ProLoad": 0, "SocLowSet": 20,
                                 "AtuoEn": 0, "TimeEn": [0, 0, 0, 0], "TimeSet": [0, 0, 0, 0],
                                 "Time": ["", "", "", ""], "MsgType": 0, "Freq": 0} for n in (1, 2, 3)}
@@ -94,7 +93,8 @@ class DcPayloads:
                                "gridImportLimit": -1, "csipAuxFallbackExportLimit": -1}
         self.handlers: dict[int, Callable[[dict], Any]] = {
             1101: self.login, 1105: self.device_check, 1831: self.battery_modules,
-            1119: self.network_switches, 1201: self.time_location, 1205: self.der_comms,
+            1109: self.wifi_scan, 1111: self.wifi_config, 1113: self.connectivity,
+            1117: self.network_interfaces, 1119: self.network_switches, 1201: self.time_location, 1205: self.der_comms,
             1251: self.compliance, 1301: self.power_flow, 1303: self.energy_history,
             1403: self.mode_config, 1405: self.soc_settings, 1407: self.tou_schedule,
             1409: self.smart_circuits,
@@ -719,6 +719,29 @@ class DcPayloads:
                    laitude=str(loc.latitude) if loc.latitude is not None else "",
                    longitude=str(loc.longitude) if loc.longitude is not None else "",
                    postcode=loc.postcode)
+
+    # -- network (1109-1117, #393): key sets as recorded; values the emulator's (netstate) ---------
+    def wifi_scan(self, req: dict) -> dict:
+        """1110: networks in range. The aGate answered after 12-15 s (franklinwh-direct-connect-api
+        network module, 2026-06-19 capture); the emulator answers at once. No ``opt`` key, as
+        recorded."""
+        return {"result": 0, "reason": 0, "wifi_Info": self.gw.network.scan()}
+
+    def wifi_config(self, req: dict) -> dict:
+        """1112: the Wi-Fi network and the aGate's own access point (placeholder names and
+        passwords). ``opt:1`` stores the keys sent; re-sending the stored network was accepted on
+        V12R02B65D00 (result 0, link unchanged). Joining another network is not measured: the
+        emulator only stores it."""
+        wifi = self.gw.network.wifi
+        if req.get("opt") == 1:
+            wifi.update({k: str(req[k]) for k in wifi if k in req})
+        return {**_ok(**wifi, wifi_Safety=1), "opt": int(req.get("opt", 0))}
+
+    def connectivity(self, req: dict) -> dict:
+        return _ok(**self.gw.network.status())
+
+    def network_interfaces(self, req: dict) -> dict:
+        return _ok(**self.gw.network.interfaces)
 
     def network_switches(self, req: dict) -> dict:
         if req.get("opt") == 1:

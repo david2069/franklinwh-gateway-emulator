@@ -68,7 +68,9 @@ DC_WRITE_NOTES: dict[tuple[int, int], dict] = {
                         f"({RULE_6}), so there is no recording to copy"},
     (1409, 1): {"note": f"recorded on V12R02B30D06 but not sent by the test: it needs the whole "
                         f"smart-circuit block ({emu_issue(402)} phase 3)"},
-    (1111, 1): {"note": f"library 0.10.0 `set_wifi` {DC_UNSERVED_ISSUE}"},
+    (1111, 1): {"note": f"library 0.10.0 `set_wifi`: re-sending the stored network was accepted "
+                        f"on V12R02B65D00; joining another network is not measured, so the "
+                        f"emulator only stores it {DC_UNSERVED_ISSUE}"},
 }
 
 
