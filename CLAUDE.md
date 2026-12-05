@@ -115,4 +115,4 @@ franklinwh-modbus Change Management Policy):
 - **CHANGELOG:** Keep a Changelog categories under `## Unreleased`, each heading once
   (`tests/test_version.py` checks it).
 - **Releases:** set the plain version in `pyproject.toml` and `__init__.py`, move Unreleased under
-  `## X.Y.Z (date)`, tag `vX.Y.Z`; the next commit bumps to the next `.dev0`.
+  `## X.Y.Z (date)`, regenerate the Compatibility Matrix (`scripts/compat_matrix.py`), tag `vX.Y.Z`; the next commit bumps to the next `.dev0`.

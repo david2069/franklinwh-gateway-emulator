@@ -72,6 +72,10 @@ reference aGate (1409, 1723, 1725, 1727 and the reads; one site); applied to eve
 
 ## Not covered
 
+The [Compatibility Matrix](compatibility/direct-connect.md) lists every catalogued cmdType and
+write with its status per firmware, generated from the code and the library's recordings (#415).
+
+
 franklinwh-direct-connect-api's catalogue lists 69 read cmdTypes. **These 37 are not emulated**:
 they answer `result:1, reason:4`, the aGate's reply for an unsupported cmdType. That reply here
 means only that the emulator does not serve them, not that the aGate refuses them. The library's
