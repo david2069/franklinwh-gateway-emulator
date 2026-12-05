@@ -632,7 +632,7 @@ def test_locked_power_limits_are_acknowledged_not_stored(clock):
         make_gateway(clock, site={"power_limits": "maybe"})
 
 
-NOT_COVERED = (1103, 1109, 1111, 1113, 1115, 1117, 1121, 1123, 1203, *range(1211, 1230, 2),
+NOT_COVERED = (1103, 1115, 1121, 1123, 1203, *range(1211, 1230, 2),
                *range(1253, 1278, 2), 1401, 1501, 1503, 1801, 1827)
 
 
@@ -640,7 +640,7 @@ def test_not_covered_cmdtypes_answer_reason_4(gw):
     """#393: the list in docs/DIRECT_CONNECT.md "Not covered" is what the emulator refuses; a
     cmdType served later must leave the list (and the docs)."""
     p = gw.dc.payloads
-    assert len(NOT_COVERED) == 37
+    assert len(NOT_COVERED) == 33
     for cmd in NOT_COVERED:
         assert cmd not in p.handlers and p.unhandled(cmd) == {"opt": 0, "result": 1, "reason": 4}, cmd
 

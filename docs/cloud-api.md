@@ -253,7 +253,7 @@ Then the next 14 (#337), made in 19 to 30 of the captures, and three more sendMq
 | `POST hes-gateway/terminal/v2/loginOut` | accepted; the token stays valid until it expires |
 | `sendMqtt` 317 → 318 | `paraType` 6: the network interfaces (`commSetPara`: on Wi-Fi, addresses from the documentation ranges, 192.0.2.x and `AA:BB:CC:…`); `optType` 1 writes the keys sent. `paraType` 12: the install profile (`sysConfigPara`, Direct Connect 1702's values; `fhpRatePower` one aPower's rating, W); a `paraType` 12 write (none captured) gets `code 400` |
 | `sendMqtt` 327 → 328 | the aPower LED: `lightStat` one per aPower, the timer off; `opt` 1 writes the keys sent |
-| `sendMqtt` 337 → 338 | the aGate's Wi-Fi and access point (placeholder names and passwords); `opt` 1 writes the keys sent |
+| `sendMqtt` 337 → 338 | the aGate's Wi-Fi and access point (placeholder names and passwords); `opt` 1 writes the keys sent. Shared with Direct Connect 1111 |
 
 Then the rest of the user app's calls (#341), made in 1 to 18 of the 50 captures, the in-app
 assistant and four more sendMqtt commands (cloud_more.py). The same rules apply, and where a
@@ -288,9 +288,9 @@ capture shows a value whose meaning isn't established, the emulator's choice is 
 | `GET hes-gateway/newApi/api-user/app/resource/getUserResources` | the older call: no resources, in that service's own envelope |
 | `GET api-smart/terminal/recommendQuestion`, `POST askQuestion`, `feedback` | the in-app assistant, in its own envelope (`msg` "Request Success", `data`): no suggested questions, a fixed answer saying the emulator has none, feedback accepted |
 | `sendMqtt` 315 → 316 | maintenance: `opt` 1 with `reboot` 1 reboots the emulated aGate (as Direct Connect 1721); `cleanAlarmFlag` 1 clears a forced alarm |
-| `sendMqtt` 335 → 336 | a Wi-Fi scan: the aGate's own network (337's) and one placeholder neighbour, RSSI in dBm (the emulator's choice) |
-| `sendMqtt` 339 → 340 | the connection: the interface 317 keeps, connected to the router and the cloud while 341 has it switched on, the composite's Wi-Fi signal |
-| `sendMqtt` 341 → 342 | which interfaces are switched on (Ethernet and Wi-Fi on, 4G off); `opt` 1 writes the keys sent |
+| `sendMqtt` 335 → 336 | a Wi-Fi scan: the aGate's own network (337's) and one placeholder neighbour, `wifi_RSSI` in percent (as franklinwh-cloud and the DC library record it); the same list as Direct Connect 1109 |
+| `sendMqtt` 339 → 340 | the connection: the interface 317 keeps, connected to the router and the cloud while 341 has it switched on; the same reply as Direct Connect 1113. 341's switches are Direct Connect 1119's |
+| `sendMqtt` 341 → 342 | which interfaces are switched on (Ethernet 0, Wi-Fi and 4G on, Ethernet 1 off), as Direct Connect 1119 has them; `opt` 1 writes the keys sent |
 
 And the installer app's calls (#343), `hes-gateway/manage/…` in 1 to 13 of the captures
 (cloud_installer.py). The emulator has one account, so the installer sees the fleet's gateways as

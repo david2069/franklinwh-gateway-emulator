@@ -19,7 +19,7 @@ import secrets
 from typing import TYPE_CHECKING
 
 from . import cloud_app, cloud_energy
-from .cloud_app import OPERATE, QUERY, _block, _env, _net, backup_records, site_address
+from .cloud_app import OPERATE, QUERY, _env, backup_records, site_address
 from .gridcodes import GRID_CODES
 
 if TYPE_CHECKING:
@@ -732,36 +732,19 @@ def maintenance(api, gw, req) -> dict:
 
 
 def wifi_scan(api, gw, req) -> dict:
-    """335 → 336: networks in range: the aGate's own Wi-Fi (337) and one placeholder neighbour.
-    RSSI in dBm (emulator's choice)."""
-    wifi = _wifi(api, gw)
-    return {"result": 0, "reason": 0,
-            "wifi_Info": [{"wifi_SSID": wifi["wifi_SSID"], "wifi_RSSI": -55, "wifi_Safety": 1},
-                          {"wifi_SSID": "emulator-neighbour", "wifi_RSSI": -78, "wifi_Safety": 1}]}
-
-
-def _switches(api, gw) -> dict:
-    return _block(api, gw, "netswitch", lambda: {"ethernet0NetSwitch": 1, "ethernet1NetSwitch": 1,
-                                                  "wifiNetSwitch": 1, "4GNetSwitch": 0})
+    """335 → 336: networks in range, as Direct Connect 1109 reports them (netstate, #393)."""
+    return {"result": 0, "reason": 0, "wifi_Info": gw.network.scan()}
 
 
 def network_status(api, gw, req) -> dict:
-    """339 → 340: the connection as 317 keeps it (currentNetType) and the switches as 341 keeps
-    them; connected to the router and the cloud."""
-    net, sw = _net(api, gw), _switches(api, gw)
-    kind = int(net["currentNetType"])
-    signal = int(api.composite(gw)["runtimeData"].get("wifiSignal", 0) or 0)
-    return {"opt": int(req.get("opt", 0)), "result": 0, "reason": 0, "routerStatus": 1, "netStatus": 1,
-            "awsStatus": int(net["awsStatus"]),
-            "EthConnectRouterStatus": int(kind in (1, 2) and bool(sw["ethernet0NetSwitch"] or sw["ethernet1NetSwitch"])),
-            "wifiConnectRouterStatus": int(kind == 3 and bool(sw["wifiNetSwitch"])),
-            "4GConnectBSStatus": int(kind == 4 and bool(sw["4GNetSwitch"])), "WifiSignalStrength": signal,
-            "4GSignalStrength": 0, "currentNetType": kind}
+    """339 → 340: the connection, as Direct Connect 1113 reports it (netstate, #393)."""
+    return {"opt": int(req.get("opt", 0)), "result": 0, "reason": 0, **gw.network.status()}
 
 
 def network_switches(api, gw, req) -> dict:
-    """341 → 342: which interfaces are enabled; opt 1 writes the keys sent."""
-    sw = _switches(api, gw)
+    """341 → 342: which interfaces are enabled, shared with Direct Connect 1119 (netstate, #393);
+    opt 1 writes the keys sent."""
+    sw = gw.network.switches
     opt = int(req.get("opt", 0))
     if opt == 1:
         sw.update({k: int(req[k]) for k in sw if k in req})

@@ -62,6 +62,10 @@ library 0.8.0).
 | 1903 → 1904 solar_pv | `solarPower` (deciwatts), `solarPowerGen` (kWh×10 today), `PV1RatedPower` (×100 W), `remoteSolarEn`, `solarRelayStat`, **`grid_feed_max` −1 unless the export limit is enforced** (then kW, unit unverified), `threePhPvEnb` | site |
 | 1205 → 1206 der_comms | `sunsMdEn`, `ip`, `port` (the Modbus port), `enable`, `uri`, `dcap2030_5`, `lfdi`/`sfdi` (once registered), `pin`, `status2030_5`. A full-block write toggles Modbus (delayed) and the CSIP client; partial writes get `reason:-2`. | gateway + CSIP client |
 | 1201 → 1202 | local `time`; `timezone` = the **standard** offset in hours (10 in Sydney all year; float for half-hour zones) with `DST` 0/1 as a separate flag; `timezoneStr` "" (the IANA name on the `spec` profile); `laitude` (sic) / `longitude` as **strings**, `postcode`, from the gateway's `location` ("" when unset) | site clock + location |
+| 1109 → 1110 | Wi-Fi scan: `wifi_Info[{wifi_SSID, wifi_RSSI (%), wifi_Safety}]`, the aGate's own network and one placeholder neighbour; no `opt` key, as recorded. Answers at once (the aGate took 12–15 s) | — |
+| 1111 → 1112 | Wi-Fi and access point: `wifi_SSID`, `wifi_Pw`, `ap_SSID`, `ap_Pw` (placeholders), `wifi_Safety`. `opt:1` stores the keys sent (library `set_wifi`); joining another network is not measured, so it is only stored | — |
+| 1113 → 1114 | connectivity: router, internet and cloud up; the link `currentNetType` names connected if its switch (1119) is on | — |
+| 1117 → 1118 | interfaces: `currentNetType` 3 (Wi-Fi), per interface DHCP, MAC, address, DNS, gateway (documentation addresses, locally administered MACs), the 4G operator's | — |
 | 1119 → 1120 | network switches (read/write, stored) | — |
 | 1251 → 1252 | a minimal compliance block (`IEEE_2030_5_EVAL`, …) | — |
 | 1721 → 1722 device_control | read zeros. A full-block write with `reboot:1` **drops the socket, and both :502 and :9000 go down** for `reboot_s` (20 s), then come back. Site state persists. | `Gateway.reboot` |
@@ -76,16 +80,15 @@ The [Compatibility Matrix](compatibility/direct-connect.md) lists every catalogu
 write with its status per firmware, generated from the code and the library's recordings (#415).
 
 
-franklinwh-direct-connect-api's catalogue lists 69 read cmdTypes. **These 37 are not emulated**:
+franklinwh-direct-connect-api's catalogue lists 70 read cmdTypes. **These 33 are not emulated**:
 they answer `result:1, reason:4`, the aGate's reply for an unsupported cmdType. That reply here
 means only that the emulator does not serve them, not that the aGate refuses them. The library's
-baseline review of 2026-12-03 (library 0.7.0, emulator 4986f39) found the same list on both profiles (#393).
+baseline review of 2026-12-03 (library 0.7.0, emulator 4986f39) found the same list on both profiles; 1109, 1111, 1113 and 1117 have been served since (#393).
 
 | cmdTypes | What the library records on the aGate (its catalogue and backlog, not re-measured here) |
 |---|---|
-| 1111, 1117 | read on V12R02B60D00 on 2026-11-26 (Wi-Fi/AP config; network interfaces) |
-| 1113, 1121 | connectivity and cloud config; 1113 timed out once on V12R02B60D00 |
-| 1109, 1115 | Wi-Fi scan; installer/user config |
+| 1121 | cloud config |
+| 1115 | installer/user config |
 | 1103 | `reason:-2` without `devNum` in the request |
 | 1123 | the aGate serial with `reason:-2` |
 | 1203, 1211–1229, 1253–1277 | grid-compliance blocks (only 1251 is served, minimally) |

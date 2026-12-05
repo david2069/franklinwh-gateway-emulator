@@ -1,0 +1,33 @@
+#393: Direct Connect 1109, 1111, 1113, 1117; one network state shared with the Cloud API
+Date: 2026-12-06. Branch feat/393-dc-network from main 314a1f7. franklinwh-direct-connect-api 0.10.0.
+
+Key sets: tests/test_dc_keysets.py checks 1111/1113/1117 on V12R02B30D06 and V12R02B65D00, 1111/1117 on V12R02B60D00 (derived), 1109 on V12R02B30D06 (request {wifi_ScanTime: 0}) - all match.
+Library: tests/test_dc_network.py runs network.network_state, scan_wifi and switch_to_wifi(use_stored=True) against the emulator over TCP.
+
+Full suite:
+952 passed, 44 warnings in 63.14s (0:01:03)
+mkdocs build --strict: exit 0
+
+Break check: 1113 removed from the handlers:
+        assert r["preflight"]["passed"] and r["write_ack"]["result"] == 0
+FAILED tests/test_dc_network.py::test_network_state_reads_wifi_as_the_active_link
+FAILED tests/test_dc_network.py::test_confirm_stored_network - AssertionError...
+FAILED tests/test_dc_network.py::test_direct_connect_and_cloud_share_one_state
+FAILED tests/test_dc_keysets.py::test_replies_match_the_recorded_key_sets[agate-v10r01b04d00-None]
+FAILED tests/test_dc_keysets.py::test_replies_match_the_recorded_key_sets[agate-v12r02b65d00-candidate-None]
+FAILED tests/test_compat_matrix.py::test_pages_are_current - AssertionError: ...
+6 failed, 8 passed in 5.37s
+Restored: suite passes (above).
+
+## Summary
+
+| Firmware | Reads: Full | Reads: Partial | Reads: Not implemented (feasible) | Writes: Full | Writes: Partial | Writes: Not implemented (feasible) |
+|---|---|---|---|---|---|---|
+| V12R02B30D06 | 15 of 70 (21 %) | 22 of 70 (31 %) | 33 of 70 (47 %) | 2 of 15 (13 %) | 8 of 15 (53 %) | 3 of 15 (20 %) |
+| V12R02B60D00 | 13 of 70 (19 %) | 24 of 70 (34 %) | 33 of 70 (47 %) | 0 of 15 (0 %) | 10 of 15 (67 %) | 3 of 15 (20 %) |
+| V12R02B65D00 | 26 of 70 (37 %) | 11 of 70 (16 %) | 33 of 70 (47 %) | 0 of 15 (0 %) | 10 of 15 (67 %) | 3 of 15 (20 %) |
+
+Not feasible: 0 reads, 0 writes (the same on every firmware).
+
+Out of scope: 0 reads, 2 writes (the same on every firmware).
+

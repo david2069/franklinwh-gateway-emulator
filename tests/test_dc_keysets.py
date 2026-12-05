@@ -21,9 +21,10 @@ REQUESTS = {
     (1727, "write"): {"opt": 3, "current_id": MODE_IDS["Self-Consumption"]},
     (1723, "write"): {"opt": 1, "offgridSet": 0, "offgridSoc": 20},
     **{(c, "read"): {"opt": 0, "id": 1} for c in (1703, 1705, 1833, 1835)},   # per aPower
+    (1109, "read"): {"wifi_ScanTime": 0},                                   # the app's request
 }
 # Recorded but not served (reason:4, docs/DIRECT_CONNECT.md "Not covered", #393).
-NOT_SERVED = {1103, 1109, 1111, 1113, 1115, 1117, 1121, 1123, 1203, 1401, 1801, 1827}
+NOT_SERVED = {1103, 1115, 1121, 1123, 1203, 1401, 1801, 1827}
 # Recorded writes this test does not send: 1409 needs the whole smart-circuit block, which the
 # recording holds as key names only (the write matrix, #402 phase 3).
 WRITES_NOT_SENT = {1409}

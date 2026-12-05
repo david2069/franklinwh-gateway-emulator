@@ -16,9 +16,9 @@ Every cmdType the Direct Connect library catalogues, and what the emulator does 
 
 | Firmware | Reads: Full | Reads: Partial | Reads: Not implemented (feasible) | Writes: Full | Writes: Partial | Writes: Not implemented (feasible) |
 |---|---|---|---|---|---|---|
-| V12R02B30D06 | 11 of 70 (16 %) | 22 of 70 (31 %) | 37 of 70 (53 %) | 2 of 15 (13 %) | 7 of 15 (47 %) | 4 of 15 (27 %) |
-| V12R02B60D00 | 11 of 70 (16 %) | 22 of 70 (31 %) | 37 of 70 (53 %) | 0 of 15 (0 %) | 9 of 15 (60 %) | 4 of 15 (27 %) |
-| V12R02B65D00 | 23 of 70 (33 %) | 10 of 70 (14 %) | 37 of 70 (53 %) | 0 of 15 (0 %) | 9 of 15 (60 %) | 4 of 15 (27 %) |
+| V12R02B30D06 | 15 of 70 (21 %) | 22 of 70 (31 %) | 33 of 70 (47 %) | 2 of 15 (13 %) | 8 of 15 (53 %) | 3 of 15 (20 %) |
+| V12R02B60D00 | 13 of 70 (19 %) | 24 of 70 (34 %) | 33 of 70 (47 %) | 0 of 15 (0 %) | 10 of 15 (67 %) | 3 of 15 (20 %) |
+| V12R02B65D00 | 26 of 70 (37 %) | 11 of 70 (16 %) | 33 of 70 (47 %) | 0 of 15 (0 %) | 10 of 15 (67 %) | 3 of 15 (20 %) |
 
 Not feasible: 0 reads, 0 writes (the same on every firmware).
 
@@ -31,11 +31,11 @@ Out of scope: 0 reads, 2 writes (the same on every firmware).
 | 1101 | `login` | Device, network & cloud | Full | Full | Full |  |
 | 1103 | `device_scan` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
 | 1105 | `device_check` | Device, network & cloud | Partial | Partial | Full |  |
-| 1109 | `wifi_scan` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
-| 1111 | `wifi_config` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
-| 1113 | `connectivity` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
+| 1109 | `wifi_scan` | Device, network & cloud | Full | Partial | Partial |  |
+| 1111 | `wifi_config` | Device, network & cloud | Full | Full | Full |  |
+| 1113 | `connectivity` | Device, network & cloud | Full | Partial | Full |  |
 | 1115 | `device_info` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
-| 1117 | `network_interfaces` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
+| 1117 | `network_interfaces` | Device, network & cloud | Full | Full | Full |  |
 | 1119 | `network_switches` | Device, network & cloud | Full | Full | Full |  |
 | 1121 | `cloud_config` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
 | 1123 | `agate_serial` | Device, network & cloud | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | served as `reason:4` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
@@ -103,7 +103,7 @@ Out of scope: 0 reads, 2 writes (the same on every firmware).
 
 | cmdType | opt | Library name | V12R02B30D06 | V12R02B60D00 | V12R02B65D00 | Notes |
 |---|---|---|---|---|---|---|
-| 1111 | 1 | `set_wifi` | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) | library 0.10.0 `set_wifi` [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
+| 1111 | 1 | `set_wifi` | Partial | Partial | Partial | library 0.10.0 `set_wifi`: re-sending the stored network was accepted on V12R02B65D00; joining another network is not measured, so the emulator only stores it [#393](https://github.com/david2069/franklinwh-gateway-emulator/issues/393) |
 | 1205 | 1 | `set_der_comms` | Partial | Partial | Partial |  |
 | 1207 | 1 | `unknown_1207` | Partial | Partial | Partial |  |
 | 1209 | 1 | `unknown_1209` | Not implemented (feasible) | Not implemented (feasible) | Not implemented (feasible) |  |
