@@ -1,0 +1,21 @@
+#415: Compatibility Matrix, Cloud API page
+Date: 2026-12-06. Branch feat/compat-matrix-cloud from main 484c2ee. franklinwh-cloud 0.6.5.
+
+Full suite:
+944 passed, 44 warnings in 63.26s (0:01:03)
+mkdocs build --strict: exit 0
+
+Break check: page edited to claim smartAssistant Full (not served, not captured):
+FAILED tests/test_compat_matrix.py::test_pages_are_current - AssertionError: ...
+FAILED tests/test_compat_matrix.py::test_cloud_rows_cover_every_served_call
+2 failed, 4 passed in 0.18s
+Restored: 6 passed.
+
+## Summary
+
+| Table | Full | Partial | Not implemented (feasible) |
+|---|---|---|---|
+| Endpoints | 102 of 156 (65 %) | 43 of 156 (28 %) | 11 of 156 (7 %) |
+| sendMqtt cmdTypes | 7 of 11 (64 %) | 4 of 11 (36 %) | 0 of 11 (0 %) |
+
+Endpoints are counted by method and path. Not feasible and out of scope: none.

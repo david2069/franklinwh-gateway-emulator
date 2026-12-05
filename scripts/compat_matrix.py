@@ -401,7 +401,165 @@ def build_modbus() -> str:
     return "\n".join(out)
 
 
-PAGES = {"direct-connect.md": build_dc, "modbus.md": build_modbus}
+CL = "https://github.com/david2069/franklinwh-cloud"
+# Tests that compare replies with the app's captures: (module, endpoint dict, sendMqtt dict).
+CLOUD_CAPTURE_TESTS = ("test_cloud_app", "test_cloud_installer", "test_cloud_more")
+
+
+def _cloud_library_paths() -> set[str]:
+    """Every Cloud API path in the installed franklinwh-cloud source (methods aren't recorded)."""
+    import re
+
+    import franklinwh_cloud
+    found = set()
+    for f in Path(franklinwh_cloud.__file__).parent.rglob("*.py"):
+        found |= set(re.findall(r"[\"'/]((?:hes-gateway|api-[a-z-]+)/[A-Za-z0-9/_-]+)",
+                                f.read_text(errors="ignore")))
+    return {"/" + p.rstrip("/") for p in found}
+
+
+def build_cloud() -> str:
+    import hashlib
+    import importlib
+    import inspect
+    import json
+    import re
+
+    from franklinwh_emulator import cloud as cloud_mod
+    from franklinwh_emulator.gateway import Fleet
+
+    lib = version("franklinwh-cloud")
+    root = cloud_mod.GATEWAY_ROOT
+    captured, mqtt_checked = {}, {}
+    for mod in CLOUD_CAPTURE_TESTS:
+        m = importlib.import_module(mod)
+        for k in m.CAPTURED:
+            if isinstance(k, tuple):
+                captured[k[0], root + k[1]] = mod
+            else:
+                method = next(mt for mt, p in cloud_mod.APP_CALLS if p == k)
+                captured[method, root + k] = mod
+        for ty in getattr(m, "MQTT", {}):
+            mqtt_checked[ty] = mod
+
+    known = {(m, root + p) for m, p in cloud_mod.APP_CALLS}
+    known |= {(m, p) for m, p in cloud_mod.cloud_more.SMART_CALLS}
+    known |= {("GET", p) for p in (*cloud_mod.ENERGY, *cloud_mod.ACCESSORY_PATHS)}
+    known |= {("POST", cloud_mod.PREFIX + n) for n in cloud_mod.STORM_WRITES}
+    known.add(("POST", cloud_mod.PREFIX + "initialize/appUserOrInstallerLogin"))
+    src = inspect.getsource(cloud_mod.CloudApi.route)
+    for method, name in re.findall(r'method == "(GET|POST)" and name == "([^"]+)"', src):
+        known.add((method, cloud_mod.PREFIX + name))
+    for method, names in re.findall(r'method == "(GET|POST)" and name in \(([^)]*)\)', src):
+        known |= {(method, cloud_mod.PREFIX + n) for n in re.findall(r'"([^"]+)"', names)}
+    known |= set(captured)
+    library = _cloud_library_paths()
+
+    fleet = Fleet.from_dict({"gateways": [{"id": "g", "port": 0, "dc_port": 0, "seed": 7}]})
+    fleet.start(cloud_port=0)
+    try:
+        api = fleet.cloud
+        token = api.login({"account": api.account,
+                           "password": hashlib.md5(api.password.encode()).hexdigest()})["result"]["token"]
+        sn = fleet["g"].serial
+
+        def served(method, path):
+            try:
+                api.route(method, f"{path}?gatewayId={sn}&equipNo={sn}", {"logintoken": token}, b"{}")
+            except cloud_mod.CloudError as e:
+                return e.unserved is None
+            except Exception:                    # answered, but not with this empty request
+                return True
+            return True
+
+        rows = {}
+        for method, path in sorted(known):
+            rows[method, path] = served(method, path)
+        for path in sorted(library - {p for _, p in known}):
+            hit = [m for m in ("GET", "POST") if served(m, path)]
+            rows[(hit[0] if hit else "?"), path] = bool(hit)
+
+        mqtt_known = set(cloud_mod.MQTT_CALLS) | set(mqtt_checked)
+        mqtt_known |= {int(x) for x in re.findall(r"ty == (\d+)",
+                                                  inspect.getsource(cloud_mod.CloudApi.command))}
+        mqtt = {}
+        for ty in sorted(mqtt_known):
+            try:
+                api.command(fleet["g"], ty, {})
+                mqtt[ty] = True
+            except cloud_mod.CloudError as e:
+                mqtt[ty] = e.unserved is None
+            except Exception:
+                mqtt[ty] = True
+    finally:
+        fleet.stop()
+
+    def ep_status(key, ok):
+        if not ok:
+            return TODO
+        return FULL if key in captured else PARTIAL
+
+    statuses = {k: ep_status(k, ok) for k, ok in rows.items()}
+    mstat = {ty: (FULL if ty in mqtt_checked else PARTIAL) if ok else TODO for ty, ok in mqtt.items()}
+    out = [
+        "# Compatibility Matrix: Cloud API",
+        "",
+        f"{HEADER}{dt.date.today().isoformat()} by `scripts/compat_matrix.py` · emulator "
+        f"{franklinwh_emulator.__version__} · [franklinwh-cloud]({CL}) {lib}",
+        "",
+        "The emulator's simulated FranklinWH Cloud API ([Cloud API](../cloud-api.md)): every "
+        "endpoint and `sendMqtt` command type that the official app's captures, franklinwh-cloud "
+        "or the emulator itself know of. It never contacts the real cloud. Full means a test "
+        "compares the reply's fields with the app's captures (HTTP Toolkit captures of the official "
+        "app, user and installer; kept privately, not in this repository; their dates are not "
+        "recorded here). That is what one account returned, not a FranklinWH specification, and "
+        "not a certification. Statuses are defined in the [overview](index.md).",
+        "",
+        "## Summary",
+        "",
+        "| Table | Full | Partial | Not implemented (feasible) |",
+        "|---|---|---|---|",
+    ]
+    for label, st in (("Endpoints", statuses), ("sendMqtt cmdTypes", mstat)):
+        n = len(st)
+        out.append(f"| {label} | " + " | ".join(_pct(sum(v == s for v in st.values()), n)
+                                                for s in (FULL, PARTIAL, TODO)) + " |")
+    out += ["", "Endpoints are counted by method and path. Not feasible and out of scope: none.", "",
+            "## Endpoints", "",
+            "| Method | Path | Status | In the app's captures | Called by franklinwh-cloud | Checked by |",
+            "|---|---|---|---|---|---|"]
+    for (method, path), st in sorted(statuses.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        mod = captured.get((method, path))
+        test = f"[`{mod}.py`]({EMU}/blob/main/tests/{mod}.py)" if mod else ""
+        out.append(f"| {method} | `{path}` | {st} | {'yes' if mod else ''} | "
+                   f"{'yes' if path in library else ''} | {test} |")
+    out += ["", "## sendMqtt cmdTypes", "",
+            "| cmdType | Status | Checked by |", "|---|---|---|"]
+    for ty, st in mstat.items():
+        mod = mqtt_checked.get(ty)
+        test = f"[`{mod}.py`]({EMU}/blob/main/tests/{mod}.py)" if mod else ""
+        out.append(f"| {ty} | {st} | {test} |")
+    out += ["", "## How each status is decided", "",
+            "- **Full:** served, and a test compares the reply's fields with the app's captures.",
+            "- **Partial:** served (the emulator answers it), with no field check against a capture.",
+            "- **Not implemented (feasible):** franklinwh-cloud calls it and the emulator answers "
+            "that it is not emulated yet (listed under `unserved` on the monitor). A method of `?` "
+            "means the library source does not say which; neither was served.",
+            "",
+            "## Sources", "",
+            f"- franklinwh-cloud {lib}: [repository]({CL}), [changelog]({CL}/blob/main/CHANGELOG.md), "
+            f"[issues]({CL}/issues). Its paths are read from the installed package's source.",
+            f"- Emulator: [`cloud.py`]({EMU}/blob/main/src/franklinwh_emulator/cloud.py), "
+            f"[`cloud_app.py`]({EMU}/blob/main/src/franklinwh_emulator/cloud_app.py), "
+            f"[`cloud_more.py`]({EMU}/blob/main/src/franklinwh_emulator/cloud_more.py), "
+            f"[`cloud_installer.py`]({EMU}/blob/main/src/franklinwh_emulator/cloud_installer.py); "
+            f"test results in [`tests/results/`]({EMU}/tree/main/tests/results); "
+            f"[issues]({EMU}/issues) (Cloud API: {emu_issue(295)}, {emu_issue(316)}).",
+            ""]
+    return "\n".join(out)
+
+
+PAGES = {"direct-connect.md": build_dc, "modbus.md": build_modbus, "cloud.md": build_cloud}
 
 
 def _body(text: str) -> list[str]:

@@ -67,3 +67,16 @@ def test_modbus_full_needs_measured_or_documented():
             st, _, ev = r[i].partition(" · ")
             if st == cm.FULL:
                 assert ev in ("measured", "documented"), (r[1], fw)
+
+
+def test_cloud_rows_cover_every_served_call():
+    """Every call the emulator routes is a row, and Full only where a test checks it against the
+    app's captures."""
+    from franklinwh_emulator import cloud
+    page = (cm.OUT / "cloud.md").read_text()
+    rows = [[c.strip() for c in line.split("|")] for line in
+            page.split("## Endpoints")[1].split("\n## ")[0].splitlines()[4:] if line.startswith("|")]
+    listed = {(r[1], r[2].strip("`")) for r in rows}
+    assert {(m, cloud.GATEWAY_ROOT + p) for m, p in cloud.APP_CALLS} <= listed
+    assert all(r[3] in cm.STATUSES for r in rows)
+    assert all(r[4] == "yes" for r in rows if r[3] == cm.FULL)

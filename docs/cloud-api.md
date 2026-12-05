@@ -7,7 +7,8 @@ Direct Connect client all see one site. The fleet is one cloud account holding e
 
 Every method and path in the captured app traffic (143 in 50 HTTP Toolkit captures of the
 official app, user and installer) is served, as is every captured `sendMqtt` command type; what
-isn't is listed under [What it serves](#what-it-serves).
+isn't is listed under [What it serves](#what-it-serves). Per endpoint and command type, with
+which ones a test checks against the captures: the [Compatibility Matrix](compatibility/cloud.md).
 
 It never calls or forwards to the real cloud, and it listens on 127.0.0.1 only unless you choose another address with `--cloud-host`.
 

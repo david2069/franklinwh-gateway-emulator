@@ -26,4 +26,4 @@ added together: a Direct Connect cmdType and a Modbus register are not comparabl
 |---|---|---|
 | Direct Connect (TCP 9000) | [Direct Connect](direct-connect.md) | [franklinwh-direct-connect-api](https://github.com/david2069/franklinwh-direct-connect-api) |
 | Modbus TCP: SunSpec model quirks, extension registers, 17000–17099 | [Modbus TCP](modbus.md) | [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) |
-| Simulated Cloud API and sendMqtt | planned (#415) | [franklinwh-cloud](https://github.com/david2069/franklinwh-cloud) |
+| Simulated Cloud API and sendMqtt | [Cloud API](cloud.md) | [franklinwh-cloud](https://github.com/david2069/franklinwh-cloud) |
