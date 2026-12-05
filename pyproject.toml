@@ -29,7 +29,7 @@ dev = [
     "pymodbus>=3.6",
     "franklinwh-cloud>=0.6.5",                 # the Cloud API's acceptance client (#297)
     "franklinwh==2026.3.*",                    # richo's library, as homeassistant-franklinwh pins it (#322)
-    "franklinwh-modbus==0.16.0",               # firmware_quirks.json + franklinwh_17000.json (#410)
+    "franklinwh-modbus==0.16.1",               # firmware_quirks.json + franklinwh_17000.json (#410)
 ]
 
 [project.urls]

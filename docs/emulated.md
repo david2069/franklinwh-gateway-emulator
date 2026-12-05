@@ -64,9 +64,9 @@ Its M704 reversion is inverted: a `WSetRvrtTms` write starts the countdown, the 
 (`reversion_inverted: true`; firmware_quirks `m704_wsetrvrttms_reversion`, 3 of 3 runs, one site).
 The default, **`agate-v12r02b65d00-candidate`**, is the firmware it runs since about 2026-12-03 (#410). It has
 the same settings, with Direct Connect firmware V12R02B65D00_261113 and Model 1 `Vr`
-V12R02B65D00. franklinwh-modbus 0.16.0 measures M704 charge refused, 16001 as the active
-reserve and M713 SoC in whole percent there; its other settings are V12R02B60D00's, not
-re-measured. M704 discharge refused is only reported there, so it is not modelled.
+V12R02B65D00. franklinwh-modbus 0.16.1 measures M704 charge refused, M704 discharge accepted
+(positive WSet), 16001 as the active reserve and M713 SoC in whole percent there; its other
+settings are V12R02B60D00's, not re-measured.
 `agate-v10r01b04d00` is the earlier firmware (the May and October scans), described below.
 Every flag can be overridden via `quirks:`.
 

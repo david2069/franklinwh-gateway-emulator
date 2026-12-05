@@ -1,0 +1,15 @@
+#410: franklinwh-modbus pinned to 0.16.1
+Date: 2026-12-06. Branch chore/410-modbus-0161 from main d7ae665.
+Changelog 0.16.1 read: 'No breaking changes'; EXTENSION_REGISTRY lists 15000-15043 and 16002 (not read by the emulator); firmware_quirks.json m704_wset_sign V12R02B65D00 measured 'positive = discharge' (2026-12-04, #92).
+
+Before the edits, on 0.16.1: test_assumptions_are_still_unmeasured and test_pages_are_current failed (2 failed, 945 passed), as expected.
+
+Full suite after:
+948 passed, 44 warnings in 62.95s (0:01:02)
+mkdocs build --strict: exit 0
+
+Break check: B65 profile with wset_positive_charge=True (positive WSet charges):
+FAILED tests/test_profile_b65.py::test_m704_discharge_works - assert -1000.0 ...
+1 failed, 9 passed in 0.06s
+(A first break check showed 'WSet +1000 accepted' alone does not prove the direction: refusal is on the raw sign. Replaced by test_m704_discharge_works, which checks the battery discharges.)
+Restored: suite passes (above).
