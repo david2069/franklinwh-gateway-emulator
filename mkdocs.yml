@@ -67,6 +67,7 @@ nav:
       - Overview: compatibility/index.md
       - Direct Connect: compatibility/direct-connect.md
       - Modbus TCP: compatibility/modbus.md
+      - Cloud API: compatibility/cloud.md
   - Reference:
       - Direct Connect: DIRECT_CONNECT.md
       - Design: DESIGN.md
