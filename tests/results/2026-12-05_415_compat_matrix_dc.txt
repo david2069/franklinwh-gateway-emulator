@@ -1,0 +1,25 @@
+#415: Compatibility Matrix, Direct Connect page
+Date: 2026-12-05. Branch feat/compat-matrix-dc from main 79f737a. franklinwh-direct-connect-api 0.10.0, franklinwh-modbus 0.16.0.
+
+Full suite:
+941 passed, 44 warnings in 64.16s (0:01:04)
+mkdocs build --strict: exit 0
+
+Break checks (tests/test_compat_matrix.py):
+1. Page edited to claim 1105 Full on V12R02B30D06 (no recording): test_pages_are_current and test_full_reads_are_the_checked_ones FAILED (2 failed, 1 passed).
+2. Only the 'Generated' header line changed (date): 3 passed (date and versions do not make the page stale).
+Restored: 3 passed.
+
+Summary as generated:
+## Summary
+
+| Firmware | Reads: Full | Reads: Partial | Reads: Not implemented (feasible) | Writes: Full | Writes: Partial | Writes: Not implemented (feasible) |
+|---|---|---|---|---|---|---|
+| V12R02B30D06 | 11 of 70 (16 %) | 22 of 70 (31 %) | 37 of 70 (53 %) | 2 of 15 (13 %) | 7 of 15 (47 %) | 4 of 15 (27 %) |
+| V12R02B60D00 | 11 of 70 (16 %) | 22 of 70 (31 %) | 37 of 70 (53 %) | 0 of 15 (0 %) | 9 of 15 (60 %) | 4 of 15 (27 %) |
+| V12R02B65D00 | 23 of 70 (33 %) | 10 of 70 (14 %) | 37 of 70 (53 %) | 0 of 15 (0 %) | 9 of 15 (60 %) | 4 of 15 (27 %) |
+
+Not feasible: 0 reads, 0 writes (the same on every firmware).
+
+Out of scope: 0 reads, 2 writes (the same on every firmware).
+

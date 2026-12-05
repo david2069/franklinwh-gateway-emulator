@@ -63,6 +63,9 @@ nav:
       - Cloud API clients: cloud-clients.md
       - Scenarios: SCENARIOS.md
       - Replaying recorded data: replay.md
+  - Compatibility Matrix:
+      - Overview: compatibility/index.md
+      - Direct Connect: compatibility/direct-connect.md
   - Reference:
       - Direct Connect: DIRECT_CONNECT.md
       - Design: DESIGN.md
