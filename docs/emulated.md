@@ -4,6 +4,8 @@ Each emulated gateway is a **working FranklinWH site**: an **aGate** with **one 
 and its accessories, in front of a closed-loop model. Control commands move the battery, the grid
 balances, and Modbus TCP and Direct Connect always agree. Run one gateway or a fleet of them.
 You describe each site in a fleet file: see [Configuration](configuration.md).
+Per command and register, with the evidence behind each: the
+[Compatibility Matrix](compatibility/index.md).
 
 ## What you get
 

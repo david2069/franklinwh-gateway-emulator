@@ -220,7 +220,188 @@ def build_dc() -> str:
     return "\n".join(out)
 
 
-PAGES = {"direct-connect.md": build_dc}
+MB = "https://github.com/david2069/franklinwh-modbus"
+
+
+def mb_issue(n: int) -> str:
+    return f"[modbus#{n}]({MB}/issues/{n})"
+
+
+# Behaviours the emulator handles with a profile flag that the quirks drift test does not map
+# (QUIRK_BASIS covers the rest).
+MB_FLAGS = {
+    "m701_throttle_points": "throtpct_unimplemented",
+    "m702_wmax_write": "discard_m702_settings",
+    "m713_soc_resolution": "soc_whole_percent",
+    "m714_dca": "m714_dca_zero",
+    "m714_port_block": "m714_port_zero",
+    "m715_controller_heartbeat": "discard_controller_hb",
+    "ext_15506_home_load": "quantize_w",
+}
+# Behaviours handled without a flag, with where.
+MB_NOTES = {
+    "alarm_points_quiet": "alarm and status points follow SunSpec semantics on grid events, a "
+                          "documented decision ([What is emulated](../emulated.md))",
+    "m701_mnalrminfo": "served from the V10R01B04D00 scan baseline",
+    "m714_dcv_tmp": "served from the site model",
+    "ext_15507_15509_writes": "writes acknowledged and discarded (device.py)",
+    "ext_15507_mode_values": "15507 serves the site's native mode (1/2/3)",
+}
+# Known mismatches: (behaviour, firmware) -> note.
+MB_MISMATCH = {
+    ("ext_15506_home_load", "V12R02B60D00"): f"known mismatch: measured about 1 W {emu_issue(417)}",
+    ("ext_15506_home_load", "V12R02B65D00"): f"known mismatch: measured about 1 W on "
+                                             f"V12R02B60D00 {emu_issue(417)}",
+}
+# 17000 points whose measured behaviour a test checks.
+MB_17000_TESTED = {**{a: "test_block_17000.py" for a in range(17022, 17028)},
+                   17065: "test_block_17000.py"}
+EVIDENCE_ORDER = ("documented", "measured", "inferred", "reported")
+
+
+def _served(gw, addrs) -> bool:
+    return all(not isinstance(gw.device.read(a, 1), int) for a in addrs)
+
+
+def _addrs(bid: str) -> list[int]:
+    import re
+    m = re.match(r"ext_(\d{5})(?:_(\d{5}))?", bid)
+    if not m:
+        return []
+    lo, hi = int(m[1]), int(m[2] or m[1])
+    return list(range(lo, hi + 1))
+
+
+def build_modbus() -> str:
+    import json
+
+    import franklinwh_modbus
+    from franklinwh_emulator.profiles import ALWAYS, QUIRK_ASSUMED, QUIRK_BASIS
+
+    pkg = Path(franklinwh_modbus.__file__).parent
+    behaviours = json.loads((pkg / "firmware_quirks.json").read_text())["behaviours"]
+    block = json.loads((pkg / "registers" / "franklinwh_17000.json").read_text())
+    lib = version("franklinwh-modbus")
+    profiles = {p.firmware: n for n, p in PROFILES.items() if n.startswith("agate-")}
+    firmwares = sorted(profiles)
+    gws = {fw: make_gateway(None, seed=7, profile=profiles[fw]) for fw in firmwares}
+    basis = {b: f for f, (_, ids) in QUIRK_BASIS.items() for b in ids}
+
+    def evidence(bid, fw):
+        seen = {o["status"] for o in behaviours[bid]["observations"] if o["firmware"] == fw}
+        return next((s for s in EVIDENCE_ORDER if s in seen), None)
+
+    def status(bid, fw):
+        name, p, gw, ev = profiles[fw], PROFILES[profiles[fw]], gws[fw], evidence(bid, fw)
+        if bid in basis:
+            field = basis[bid]
+            neutral = QUIRK_BASIS[field][0]
+            if (name, field) in QUIRK_ASSUMED:
+                return PARTIAL, f"`{field}` assumed: {QUIRK_ASSUMED[name, field]}"
+            if neutral is ALWAYS or getattr(p, field) != neutral:
+                if ev in ("documented", "measured"):
+                    return FULL, f"`{field}`"
+                return PARTIAL, f"`{field}`, library evidence {ev or 'none'}"
+            return PARTIAL, f"`{field}` off by default (opt-in)"
+        if bid in MB_FLAGS:
+            return PARTIAL, f"profile flag `{MB_FLAGS[bid]}` = {getattr(p, MB_FLAGS[bid])!r}"
+        if bid in MB_NOTES:
+            return PARTIAL, MB_NOTES[bid]
+        addrs = _addrs(bid)
+        if addrs and _served(gw, addrs):
+            return PARTIAL, "served"
+        return (TODO, "exception 2") if ev else ("—", "")
+
+    out = [
+        "# Compatibility Matrix: Modbus TCP",
+        "",
+        f"{HEADER}{dt.date.today().isoformat()} by `scripts/compat_matrix.py` · emulator "
+        f"{franklinwh_emulator.__version__} · [franklinwh-modbus]({MB}) {lib}",
+        "",
+        "The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every behaviour "
+        "in its `firmware_quirks.json` (SunSpec model quirks and the extension registers) and every "
+        "point of its 17000–17099 map, with the emulator's status on each firmware it emulates. "
+        "Each cell gives the status and, after the dot, the library's best evidence on that "
+        "firmware. Full means the emulator models it with a profile setting that "
+        "[`tests/test_quirks_drift.py`]"
+        f"({EMU}/blob/main/tests/test_quirks_drift.py) ties to a measured or documented "
+        "observation, or (17000 block) a test checks the measured behaviour. One site's "
+        "measurement is what that site returned, not a FranklinWH specification; this is not a "
+        "certification. Statuses are defined in the [overview](index.md).",
+        "",
+        "## Firmware",
+        "",
+        "| Firmware | Emulator profile |",
+        "|---|---|",
+        *(f"| {fw} | `{profiles[fw]}` |" for fw in firmwares),
+        "",
+    ]
+
+    cells = {(b, fw): status(b, fw) for b in behaviours for fw in firmwares}
+    pts = block["points"]
+
+    def pstatus(pt, fw):
+        if not _served(gws[fw], range(pt["addr"], pt["addr"] + pt["size"])):
+            return (TODO if fw in pt["firmware"] else "—")
+        if pt["addr"] in MB_17000_TESTED and pt["status"] == "TESTED" and fw in pt["firmware"]:
+            return FULL
+        return PARTIAL
+
+    pcells = {(pt["addr"], fw): pstatus(pt, fw) for pt in pts for fw in firmwares}
+    out += ["## Summary", "",
+            "| Firmware | Behaviours: Full | Partial | Not implemented (feasible) | 17000 points: Full "
+            "| Partial | Not implemented (feasible) |",
+            "|---|" + "---|" * 6]
+    for fw in firmwares:
+        b = [sum(cells[k, fw][0] == s for k in behaviours) for s in (FULL, PARTIAL, TODO)]
+        q = [sum(pcells[pt["addr"], fw] == s for pt in pts) for s in (FULL, PARTIAL, TODO)]
+        out.append(f"| {fw} | " + " | ".join(_pct(n, len(behaviours)) for n in b) + " | "
+                   + " | ".join(_pct(n, len(pts)) for n in q) + " |")
+    out += ["", "A dash means the library records nothing on that firmware and the emulator does "
+            "not serve it.", ""]
+
+    out += ["## Behaviours (firmware_quirks.json)", "",
+            "| Behaviour | Point | " + " | ".join(firmwares) + " | How the emulator handles it |",
+            "|---|---|" + "---|" * (len(firmwares) + 1)]
+    for bid in sorted(behaviours):
+        row, notes = [], {}
+        for fw in firmwares:
+            st, note = cells[bid, fw]
+            ev = evidence(bid, fw)
+            row.append(st + (f" · {ev}" if ev else ""))
+            notes[fw] = "; ".join(x for x in (note, MB_MISMATCH.get((bid, fw), "")) if x)
+        if len(set(notes.values())) == 1:
+            how = [next(iter(notes.values()))]
+        else:
+            how = [f"{fw}: {n}" for fw, n in notes.items() if n]
+        point = behaviours[bid]["point"].replace("|", "/")
+        out.append(f"| `{bid}` | {point} | " + " | ".join(row) + f" | {'; '.join(how)} |")
+
+    out += ["", "## 17000–17099 block (franklinwh_17000.json)", "",
+            "| Address | Name | Library status | Library firmware | "
+            + " | ".join(firmwares) + " | Test |",
+            "|---|---|---|---|" + "---|" * (len(firmwares) + 1)]
+    for pt in pts:
+        t = MB_17000_TESTED.get(pt["addr"])
+        test = f"[`{t}`]({EMU}/blob/main/tests/{t})" if t else ""
+        out.append(f"| {pt['addr']} | `{pt['name']}` | {pt['status']} | "
+                   f"{', '.join(pt['firmware'])} | "
+                   + " | ".join(pcells[pt["addr"], fw] for fw in firmwares) + f" | {test} |")
+
+    out += ["", "## Sources", "",
+            f"- [`firmware_quirks.json`]({MB}/blob/v{lib}/franklinwh_modbus/firmware_quirks.json) "
+            f"and [`registers/franklinwh_17000.json`]({MB}/blob/v{lib}/franklinwh_modbus/registers/franklinwh_17000.json) "
+            f"(v{lib}); [changelog]({MB}/blob/main/CHANGELOG.md); [issues]({MB}/issues); the 17000 "
+            f"registers: {mb_issue(157)}.",
+            f"- Emulator: [`profiles.py`]({EMU}/blob/main/src/franklinwh_emulator/profiles.py) "
+            f"(`QUIRK_BASIS`, `QUIRK_ASSUMED`), [`device.py`]({EMU}/blob/main/src/franklinwh_emulator/device.py); "
+            f"[What is emulated](../emulated.md); test results in "
+            f"[`tests/results/`]({EMU}/tree/main/tests/results); [issues]({EMU}/issues).",
+            ""]
+    return "\n".join(out)
+
+
+PAGES = {"direct-connect.md": build_dc, "modbus.md": build_modbus}
 
 
 def _body(text: str) -> list[str]:

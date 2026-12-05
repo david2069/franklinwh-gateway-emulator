@@ -1,0 +1,19 @@
+#415: Compatibility Matrix, Modbus TCP page
+Date: 2026-12-06. Branch feat/compat-matrix-modbus from main b8e82af. franklinwh-modbus 0.16.0, franklinwh-direct-connect-api 0.10.0.
+
+Full suite:
+943 passed, 44 warnings in 63.39s (0:01:03)
+mkdocs build --strict: exit 0
+
+Break check: page edited to claim m713_soc_resolution Full on V10R01B04D00 (no library evidence there):
+test_pages_are_current and test_modbus_full_needs_measured_or_documented FAILED (2 failed, 3 passed). Restored: 5 passed.
+
+## Summary
+
+| Firmware | Behaviours: Full | Partial | Not implemented (feasible) | 17000 points: Full | Partial | Not implemented (feasible) |
+|---|---|---|---|---|---|---|
+| V10R01B04D00 | 2 of 73 (3 %) | 71 of 73 (97 %) | 0 of 73 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) |
+| V12R02B60D00 | 12 of 73 (16 %) | 61 of 73 (84 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
+| V12R02B65D00 | 1 of 73 (1 %) | 72 of 73 (99 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
+
+A dash means the library records nothing on that firmware and the emulator does not serve it.

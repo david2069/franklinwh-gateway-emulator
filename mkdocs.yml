@@ -66,6 +66,7 @@ nav:
   - Compatibility Matrix:
       - Overview: compatibility/index.md
       - Direct Connect: compatibility/direct-connect.md
+      - Modbus TCP: compatibility/modbus.md
   - Reference:
       - Direct Connect: DIRECT_CONNECT.md
       - Design: DESIGN.md
