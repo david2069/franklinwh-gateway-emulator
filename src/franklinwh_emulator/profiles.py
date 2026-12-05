@@ -64,6 +64,7 @@ class Profile:
     throtpct_unimplemented: bool = True      # 701.ThrotPct reads unimplemented
     m702_wmaxrtg: int | None = 0             # observed 0 (sometimes 1000)
     quantize_w: int = 100                    # 502.OutPw / 15506 / 714.DCW coarse steps
+    home_load_15506_step: int | None = None  # 15506 step if not quantize_w's
     soc_whole_percent: bool = True           # 713.SoC moves in 1 % steps (raw ×10, so 550, 560…)
     unused_phase_registers: str = "zero"     # 701 points of unwired legs: "zero" | "unimplemented"
     islanded_15016: int | None = None        # 15016 while islanded; None = stays static
@@ -103,6 +104,7 @@ PROFILES: dict[str, Profile] = {
         refuse_charge=True,              # m704_wset_negative_refused, m704_wsetpct_accepted_range
         ext_read_end=15600,              # ext_unpopulated_ranges: 15514-15599 read 0, no exception
         reversion_inverted=True,         # m704_wsetrvrttms_reversion (2026-10-22, 3 of 3 runs)
+        home_load_15506_step=1,          # ext_15506_home_load: about 1 W (2026-11-03, 54 samples)
         # Read on V12R02B60D00 on 2026-10-20 (franklinwh-modbus
         # docs/SUNSPEC_SNAPSHOT_2026-10-20_V12R02B60D00.md), one site (#161): M1 Mn "FranklinWH";
         # 15018 = 15019 = 5000 (ext_15000_15043_block); 15500 PVUse 1, 15501 0
@@ -228,6 +230,7 @@ QUIRK_BASIS: dict[str, tuple[object, tuple[str, ...]]] = {
     "reversion_inverted": (False, ("m704_wsetrvrttms_reversion",)),
     "refuse_charge": (False, ("m704_wset_negative_refused", "m704_wsetpct_accepted_range")),
     "ext_static": ((), ("ext_15000_15043_block", "ext_15500_15501_pv_installed")),
+    "home_load_15506_step": (None, ("ext_15506_home_load",)),
 }
 
 # Settings a profile asserts without a measurement in the file, and why.
@@ -240,7 +243,7 @@ QUIRK_ASSUMED: dict[tuple[str, str], str] = {
     **{("agate-v12r02b65d00-candidate", f): "as V12R02B60D00; not measured on V12R02B65D00"
        for f in ("base_aliases", "write_echo_base0", "wsetpct_positive_discharge",
                  "tou_reserve_mirrors_self", "wsetpct_max_abs_raw", "ext_read_end",
-                 "reversion_inverted", "ext_static")},
+                 "reversion_inverted", "ext_static", "home_load_15506_step")},
     ("agate-v12r02b65d00-candidate", "wset_positive_charge"):
         "as V12R02B60D00; on V12R02B65D00 a discharge refused with exception 3 is only reported",
     ("agate-v12r02b65d00-candidate", "refuse_charge"):

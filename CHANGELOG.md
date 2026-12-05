@@ -18,6 +18,7 @@
 - docs/DIRECT_CONNECT.md lists the 37 Direct Connect cmdTypes the emulator does not serve (they answer `reason:4`), with what franklinwh-direct-connect-api records for each on the aGate (#393).
 
 ### Fixed
+- V12 profiles serve 15506 (home load) at 1 W resolution, not in 100 W steps, as franklinwh-modbus measures on V12R02B60D00 (`ext_15506_home_load`, 2026-11-03, 54 samples, one site). V12R02B65D00 is assumed the same (`QUIRK_ASSUMED`). V10 keeps 100 W steps; 502.OutPw, 15502–15505 and 714.DCW are unchanged. New profile setting `home_load_15506_step` (#417).
 - V12 profile: 17065 reads the active mode's reserve in 0.1 % (16001 × 10), as franklinwh-modbus now maps it (ActResvPct, #168: 50 in Self-Consumption and 130 in SED on one site); it read the nominal frequency, a guess (#407).
 - Direct Connect 1724 `offgridState` on-grid follows the firmware: 2 on V12R02B30D06 profiles, as the library's app capture recorded, and 0 on V12R02B60D00 profiles (plausible; 0 was read on V12R02B65D00). The 1723 write reply now carries `offgridSet`, `offgridSoc` and `offgridState` 0, as recorded (#394).
 - Direct Connect on the default V12R02B60D00 profile: 1302 carries `v2lModeEnable`/`v2lRunState`, 1902 the eight V2L keys and 1702 `csipAuxFallbackExportLimit`, the keys franklinwh-direct-connect-api read on that firmware (41, 42 and 23 keys; one site, 2026-11-26). The library's `accessories()` now finds V2L reported. A full 1701 write on that profile includes the new key (#392).
