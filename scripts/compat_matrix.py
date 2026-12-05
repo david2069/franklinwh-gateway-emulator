@@ -236,7 +236,6 @@ MB_FLAGS = {
     "m714_dca": "m714_dca_zero",
     "m714_port_block": "m714_port_zero",
     "m715_controller_heartbeat": "discard_controller_hb",
-    "ext_15506_home_load": "quantize_w",
 }
 # Behaviours handled without a flag, with where.
 MB_NOTES = {
@@ -248,11 +247,7 @@ MB_NOTES = {
     "ext_15507_mode_values": "15507 serves the site's native mode (1/2/3)",
 }
 # Known mismatches: (behaviour, firmware) -> note.
-MB_MISMATCH = {
-    ("ext_15506_home_load", "V12R02B60D00"): f"known mismatch: measured about 1 W {emu_issue(417)}",
-    ("ext_15506_home_load", "V12R02B65D00"): f"known mismatch: measured about 1 W on "
-                                             f"V12R02B60D00 {emu_issue(417)}",
-}
+MB_MISMATCH: dict[tuple[str, str], str] = {}
 # 17000 points whose measured behaviour a test checks.
 MB_17000_TESTED = {**{a: "test_block_17000.py" for a in range(17022, 17028)},
                    17065: "test_block_17000.py"}
@@ -302,7 +297,7 @@ def build_modbus() -> str:
                 if ev in ("documented", "measured"):
                     return FULL, f"`{field}`"
                 return PARTIAL, f"`{field}`, library evidence {ev or 'none'}"
-            return PARTIAL, f"`{field}` off by default (opt-in)"
+            return PARTIAL, f"`{field}` at its default ({neutral!r})"
         if bid in MB_FLAGS:
             return PARTIAL, f"profile flag `{MB_FLAGS[bid]}` = {getattr(p, MB_FLAGS[bid])!r}"
         if bid in MB_NOTES:

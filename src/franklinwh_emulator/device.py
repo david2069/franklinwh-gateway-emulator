@@ -275,7 +275,7 @@ class AGateDevice:
             15503: _q(s.pv_by_input.get("proximal", 0), p.quantize_w),
             15504: _q(s.pv_by_input.get("remote1", 0), p.quantize_w),
             15505: _q(s.pv_by_input.get("remote2", 0), p.quantize_w),
-            15506: _q(s.load_w, p.quantize_w),
+            15506: _q(s.load_w, p.home_load_15506_step or p.quantize_w),
             15507: site.native_mode, 15508: site.self_reserve, 15509: tou,
             15510: pv_wh >> 16, 15511: pv_wh & 0xFFFF,
             15512: pv_wh >> 16, 15513: pv_wh & 0xFFFF,

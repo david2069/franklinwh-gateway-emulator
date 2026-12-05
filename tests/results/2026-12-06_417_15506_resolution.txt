@@ -1,0 +1,13 @@
+#417: 15506 home load at 1 W on V12 profiles
+Date: 2026-12-06. Branch fix/417-15506-resolution from main 20098c0. franklinwh-modbus 0.16.0.
+Evidence: firmware_quirks.json ext_15506_home_load, V12R02B60D00, measured 2026-11-03, 54/54 samples, one site; V10R01B04D00 about 100 W steps (measured).
+
+Full suite:
+947 passed, 44 warnings in 63.57s (0:01:03)
+mkdocs build --strict: exit 0
+
+Break check: device.py 15506 back to quantize_w:
+FAILED tests/test_register_map.py::test_15506_home_load_resolution[agate-v12r02b60d00-candidate-257]
+FAILED tests/test_register_map.py::test_15506_home_load_resolution[agate-v12r02b65d00-candidate-257]
+2 failed, 1 passed, 22 deselected in 0.04s
+Restored: suite passes (above). Compatibility Matrix: ext_15506_home_load now Full on V12R02B60D00, assumed (Partial) on V12R02B65D00.

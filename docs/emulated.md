@@ -94,7 +94,8 @@ the switch.
   the test side (`gw.site.set_native_mode`, `set_reserves`, site config or the control API).
   15509 **mirrors 15508** unless `tou_reserve_mirrors_self: false`.
 - `713.Sta` is always 0, `714.DCA` is always 0, `702.WMaxRtg` is 0, and 502.OutPw / 15506 are
-  quantised to 100 W.
+  quantised to 100 W. On the V12 profiles 15506 has 1 W resolution (`home_load_15506_step: 1`;
+  firmware_quirks `ext_15506_home_load`, measured on V12R02B60D00, one site, #417).
 
 **Profile `spec`**: a well-behaved SunSpec DER for comparison testing. It has reversion that
 works, LocRemCtl that follows VPP, writes that stick, read-only writes that raise exceptions,

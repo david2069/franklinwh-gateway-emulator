@@ -277,3 +277,14 @@ def test_v12_static_values_are_v12s(clock):
         assert d.image.get(1, "Mn") == mn, profile
         assert d.read(15018, 2) == [r15018, r15018], profile
         assert d.read(15500, 2) == [r15500, 0], profile
+
+
+@pytest.mark.parametrize("profile, want", [("agate-v10r01b04d00", 300),
+                                           ("agate-v12r02b60d00-candidate", 257),
+                                           ("agate-v12r02b65d00-candidate", 257)])
+def test_15506_home_load_resolution(clock, profile, want):
+    """#417: 15506 is about 1 W on V12R02B60D00 (franklinwh-modbus ext_15506_home_load,
+    2026-11-03); 100 W steps on V10R01B04D00."""
+    gw = make_gateway(clock, profile=profile)
+    gw.site.load_override_w = 257
+    assert gw.device.read(15506, 1) == [want]

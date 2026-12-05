@@ -17,7 +17,7 @@ The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every 
 | Firmware | Behaviours: Full | Partial | Not implemented (feasible) | 17000 points: Full | Partial | Not implemented (feasible) |
 |---|---|---|---|---|---|---|
 | V10R01B04D00 | 2 of 73 (3 %) | 71 of 73 (97 %) | 0 of 73 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) |
-| V12R02B60D00 | 12 of 73 (16 %) | 61 of 73 (84 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
+| V12R02B60D00 | 13 of 73 (18 %) | 60 of 73 (82 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
 | V12R02B65D00 | 1 of 73 (1 %) | 72 of 73 (99 %) | 0 of 73 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
 
 A dash means the library records nothing on that firmware and the emulator does not serve it.
@@ -28,7 +28,7 @@ A dash means the library records nothing on that firmware and the emulator does 
 |---|---|---|---|---|---|
 | `alarm_points_quiet` | M701 Alrm, M713 Sta, M714 PrtAlrms/DCAlrm, M502 Evt/EvtVend | Partial · measured | Partial · measured | Partial | alarm and status points follow SunSpec semantics on grid events, a documented decision ([What is emulated](../emulated.md)) |
 | `ext_15000` | Extension register 15000 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
-| `ext_15000_15043_block` | Extension registers 15000-15043 (various) | Partial · measured | Full · measured | Partial | V10R01B04D00: `ext_static` off by default (opt-in); V12R02B60D00: `ext_static`; V12R02B65D00: `ext_static` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `ext_15000_15043_block` | Extension registers 15000-15043 (various) | Partial · measured | Full · measured | Partial | V10R01B04D00: `ext_static` at its default (()); V12R02B60D00: `ext_static`; V12R02B65D00: `ext_static` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 | `ext_15001` | Extension register 15001 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15002` | Extension register 15002 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15003` | Extension register 15003 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
@@ -44,7 +44,7 @@ A dash means the library records nothing on that firmware and the emulator does 
 | `ext_15013_battery_power` | Extension register 15013 (int16, W) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15014` | Extension register 15014 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15015` | Extension register 15015 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
-| `ext_15016_status` | Extension register 15016 (uint16) | Partial · measured | Partial · measured | Partial | `islanded_15016` off by default (opt-in) |
+| `ext_15016_status` | Extension register 15016 (uint16) | Partial · measured | Partial · measured | Partial | `islanded_15016` at its default (None) |
 | `ext_15017` | Extension register 15017 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15018` | Extension register 15018 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15019` | Extension register 15019 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
@@ -72,9 +72,9 @@ A dash means the library records nothing on that firmware and the emulator does 
 | `ext_15041` | Extension register 15041 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15042` | Extension register 15042 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
 | `ext_15043` | Extension register 15043 (uint16 raw) | Partial · measured | Partial · measured | Partial | served |
-| `ext_15500_15501_pv_installed` | Extension registers 15500 PVUse, 15501 apBoxPVUse (uint16 flags) | Partial | Full · measured | Partial | V10R01B04D00: `ext_static` off by default (opt-in); V12R02B60D00: `ext_static`; V12R02B65D00: `ext_static` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `ext_15500_15501_pv_installed` | Extension registers 15500 PVUse, 15501 apBoxPVUse (uint16 flags) | Partial | Full · measured | Partial | V10R01B04D00: `ext_static` at its default (()); V12R02B60D00: `ext_static`; V12R02B65D00: `ext_static` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 | `ext_15502_15505_pv_power` | Extension registers 15502 PVOutputP, 15503-15505 (uint16, W) | Partial | Partial · measured | Partial | served |
-| `ext_15506_home_load` | Extension register 15506 LoadActiveP (uint16, W) | Partial · measured | Partial · measured | Partial | V10R01B04D00: profile flag `quantize_w` = 100; V12R02B60D00: profile flag `quantize_w` = 100; known mismatch: measured about 1 W [#417](https://github.com/david2069/franklinwh-gateway-emulator/issues/417); V12R02B65D00: profile flag `quantize_w` = 100; known mismatch: measured about 1 W on V12R02B60D00 [#417](https://github.com/david2069/franklinwh-gateway-emulator/issues/417) |
+| `ext_15506_home_load` | Extension register 15506 LoadActiveP (uint16, W) | Partial · measured | Full · measured | Partial | V10R01B04D00: `home_load_15506_step` at its default (None); V12R02B60D00: `home_load_15506_step`; V12R02B65D00: `home_load_15506_step` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 | `ext_15507_15509_writes` | Extension registers 15507-15509 | Partial | Partial · measured | Partial | writes acknowledged and discarded (device.py) |
 | `ext_15507_mode_values` | Extension register 15507 OnGridMode (uint16 enum) | Partial | Partial · measured | Partial | 15507 serves the site's native mode (1/2/3) |
 | `ext_15508_self_reserve` | Extension register 15508 SelfReserve (uint16, %) | Partial · measured | Partial · measured | Partial | served |
@@ -83,22 +83,22 @@ A dash means the library records nothing on that firmware and the emulator does 
 | `ext_16000_home_load_hires` | Extension register 16000 (uint16, W) | Partial · measured | Partial · measured | Partial | served |
 | `ext_16001_reserve` | Extension register 16001 (uint16, %) | Full · measured | Full · measured | Full · measured | `reserve_16001` |
 | `ext_16002_value` | Extension register 16002 (uint16, %) | Partial · inferred | Partial · measured | Partial | served |
-| `ext_unpopulated_ranges` | Extension ranges 15044-15099, 15514-15599, 16003-16099 | Partial | Full · measured | Partial | V10R01B04D00: `ext_read_end` off by default (opt-in); V12R02B60D00: `ext_read_end`; V12R02B65D00: `ext_read_end` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `ext_unpopulated_ranges` | Extension ranges 15044-15099, 15514-15599, 16003-16099 | Partial | Full · measured | Partial | V10R01B04D00: `ext_read_end` at its default (15517); V12R02B60D00: `ext_read_end`; V12R02B65D00: `ext_read_end` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 | `m701_mnalrminfo` | M701 MnAlrmInfo (PDU 193, string, 16 registers) | Partial · measured | Partial · measured | Partial | served from the V10R01B04D00 scan baseline |
 | `m701_throttle_points` | M701 ThrotPct (PDU 180, uint16), ThrotSrc (PDU 181, bitfield32) | Partial · measured | Partial · measured | Partial | profile flag `throtpct_unimplemented` = True |
 | `m702_wmax_write` | M702 WMax | Partial | Partial · measured | Partial | profile flag `discard_m702_settings` = True |
-| `m704_wset_negative_refused` | M704 WSet (int32, WSet_SF 0, PDU 320-321 at base 0) | Partial | Full · measured | Partial · measured | V10R01B04D00: `refuse_charge` off by default (opt-in); V12R02B60D00: `refuse_charge`; V12R02B65D00: `refuse_charge` assumed: M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's |
+| `m704_wset_negative_refused` | M704 WSet (int32, WSet_SF 0, PDU 320-321 at base 0) | Partial | Full · measured | Partial · measured | V10R01B04D00: `refuse_charge` at its default (False); V12R02B60D00: `refuse_charge`; V12R02B65D00: `refuse_charge` assumed: M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's |
 | `m704_wset_sign` | M704 WSet (int32, WSet_SF 0, PDU 320-321 at base 0) | Partial | Full · measured | Partial · reported | V10R01B04D00: `wset_positive_charge` assumed: no V10 measurement; SunSpec's sign, as measured on V12; V12R02B60D00: `wset_positive_charge`; V12R02B65D00: `wset_positive_charge` assumed: as V12R02B60D00; on V12R02B65D00 a discharge refused with exception 3 is only reported |
-| `m704_wsetpct_accepted_range` | M704 WSetPct (int16, WSetPct_SF -1, PDU 324 at base 0) | Partial · measured | Full · measured | Partial | V10R01B04D00: `refuse_charge` off by default (opt-in); V12R02B60D00: `refuse_charge`; V12R02B65D00: `refuse_charge` assumed: M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's |
+| `m704_wsetpct_accepted_range` | M704 WSetPct (int16, WSetPct_SF -1, PDU 324 at base 0) | Partial · measured | Full · measured | Partial | V10R01B04D00: `refuse_charge` at its default (False); V12R02B60D00: `refuse_charge`; V12R02B65D00: `refuse_charge` assumed: M704 WSet charge refused is measured on V12R02B65D00; the WSetPct range is V12R02B60D00's |
 | `m704_wsetpct_sign` | M704 WSetPct (int16, WSetPct_SF -1, PDU 324 at base 0) | Partial | Full · measured | Partial | V10R01B04D00: `wsetpct_positive_discharge` assumed: franklinwh-modbus FRANKLINWH_SUNSPEC_QUIRKS.md (V10 era); not in firmware_quirks.json; V12R02B60D00: `wsetpct_positive_discharge`; V12R02B65D00: `wsetpct_positive_discharge` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
-| `m704_wsetrvrttms_reversion` | M704 WSetRvrtTms, WSetPctRvrt | Partial · measured | Full · measured | Partial | V10R01B04D00: `reversion_inverted` off by default (opt-in); V12R02B60D00: `reversion_inverted`; V12R02B65D00: `reversion_inverted` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `m704_wsetrvrttms_reversion` | M704 WSetRvrtTms, WSetPctRvrt | Partial · measured | Full · measured | Partial | V10R01B04D00: `reversion_inverted` at its default (False); V12R02B60D00: `reversion_inverted`; V12R02B65D00: `reversion_inverted` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 | `m713_soc_resolution` | M713 SoC | Partial | Partial | Partial · measured | profile flag `soc_whole_percent` = True |
 | `m714_dca` | M714 DCA (1047) and Prt.1.DCA (1072), int16, DCA_SF | Partial · measured | Partial · measured | Partial | profile flag `m714_dca_zero` = True |
 | `m714_dcv_tmp` | M714 Prt.1.DCV (1073, uint16, DCV_SF), Prt.1.Tmp (1083, int16, Tmp_SF) | Partial · reported | Partial · measured | Partial | served from the site model |
 | `m714_port_block` | M714 port 1 block (1062-1086): PrtTyp, IDStr, DCW, DCWhInj, DCWhAbs, DCSta, DCAlrm | Partial | Partial · measured | Partial | profile flag `m714_port_zero` = True |
 | `m715_controller_heartbeat` | M715 ControllerHb (PDU 1092 at base 0) | Partial · reported | Partial · measured | Partial | profile flag `discard_controller_hb` = True |
-| `pdu_40000_write_response_address` | Write responses at PDU 40000+ | Partial | Full · measured | Partial | V10R01B04D00: `write_echo_base0` off by default (opt-in); V12R02B60D00: `write_echo_base0`; V12R02B65D00: `write_echo_base0` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
-| `sunspec_map_at_pdu_40000` | SunSpec map, PDU 40000+ | Partial · measured | Full · measured | Partial | V10R01B04D00: `base_aliases` off by default (opt-in); V12R02B60D00: `base_aliases`; V12R02B65D00: `base_aliases` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `pdu_40000_write_response_address` | Write responses at PDU 40000+ | Partial | Full · measured | Partial | V10R01B04D00: `write_echo_base0` at its default (False); V12R02B60D00: `write_echo_base0`; V12R02B65D00: `write_echo_base0` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `sunspec_map_at_pdu_40000` | SunSpec map, PDU 40000+ | Partial · measured | Full · measured | Partial | V10R01B04D00: `base_aliases` at its default (()); V12R02B60D00: `base_aliases`; V12R02B65D00: `base_aliases` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 
 ## 17000–17099 block (franklinwh_17000.json)
 
