@@ -1,0 +1,23 @@
+#434 franklinwh-modbus 0.20.0 (dev extra pin, was 0.19.0)
+
+Data diff 0.19.0 -> 0.20.0 (wheel contents):
+- firmware_quirks.json: only pdu_40000_write_response_address changed; it adds a measured
+  V12R02B65D00 observation (FC06/FC16 echo base-0, 40318 -> 318; 2026-12-14, one site,
+  franklinwh-modbus#192). No behaviours or values added or removed; schema_version 1.
+- registers/franklinwh_17000.json: byte-identical.
+
+Before the fix (pin bumped only):
+  tests/test_quirks_drift.py::test_assumptions_are_still_unmeasured FAILED
+  (B65D00 write_echo_base0 listed as assumed but now measured)
+
+After the fix:
+  tests/test_quirks_drift.py + echo tests: 11 passed
+Break checks (device.echo_address edited, then restored):
+  1. B65D00 without the echo -> 1 failed (test_mirror_write_reply_address[b65d00])
+  2. echo shifts every address -> 2 failed (test_17000_write_reply_is_unshifted, both V12)
+Full suite (3.12 venv, franklinwh-modbus 0.20.0, franklinwh-cloud 0.7.2,
+franklinwh-direct-connect-api 0.11.1):
+  956 passed, 18 warnings in 78.12s (0:01:18)
+compat_matrix regenerated: Modbus page, pdu_40000_write_response_address on V12R02B65D00
+  Partial -> Full · measured; B65D00 totals 3 -> 4 Full of 74. --check clean.
+mkdocs build --strict: ok. PII scan: no leaks.

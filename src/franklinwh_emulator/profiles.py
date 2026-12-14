@@ -138,7 +138,8 @@ PROFILES: dict[str, Profile] = {
 # Candidate: the reference aGate's firmware since about 2026-12-03 (#410). V12R02B60D00's settings;
 # franklinwh-modbus 0.16.1 firmware_quirks.json measures M704 charge refused (exception 3),
 # M704 discharge accepted (positive WSet), 16001 = the active reserve and M713 SoC in whole
-# percent on this firmware, and its 17000 map lists charge and discharge as tested here. The
+# percent on this firmware, and its 17000 map lists charge and discharge as tested here;
+# 0.20.0 measures mirror writes echoed with the base-0 address (40318 -> 318, #434). The
 # rest is assumed from V12R02B60D00 (QUIRK_ASSUMED).
 PROFILES["agate-v12r02b65d00-candidate"] = replace(
     PROFILES["agate-v12r02b60d00-candidate"], name="agate-v12r02b65d00-candidate",
@@ -242,7 +243,7 @@ QUIRK_ASSUMED: dict[tuple[str, str], str] = {
         "franklinwh-modbus FRANKLINWH_SUNSPEC_QUIRKS.md (V10 era); not in firmware_quirks.json",
     # V12R02B65D00 (#410): not re-measured on this firmware; as on V12R02B60D00.
     **{("agate-v12r02b65d00-candidate", f): "as V12R02B60D00; not measured on V12R02B65D00"
-       for f in ("base_aliases", "write_echo_base0", "wsetpct_positive_discharge",
+       for f in ("base_aliases", "wsetpct_positive_discharge",
                  "tou_reserve_mirrors_self", "wsetpct_max_abs_raw", "ext_read_end",
                  "reversion_inverted", "ext_static", "home_load_15506_step")},
     ("agate-v12r02b65d00-candidate", "refuse_charge"):
