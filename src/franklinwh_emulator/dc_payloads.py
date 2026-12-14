@@ -383,7 +383,11 @@ class DcPayloads:
         # 9 while an M704 force is on: measured on the reference aGate during a Modbus WSet force
         # (fwh-direct-connect-bridge docs/RUN_STATUS_AND_MODE.md §4, 2026-10-12; #91). The 17000
         # dispatch reads the same, and both read 9 on V12R02B65D00 too (2026-12-14; #429, #436).
-        return _ok(ibgRunStatus=9 if self.site.vpp_active() else pid, name="", electricity_type=1, dspRunstatus=4,
+        # name is the active programme's name, as in 1301 and 1726, and empty while it reads 9:
+        # Self-Consumption (2026-10-12 and V12R02B65D00) and TOU (V12R02B65D00, 2026-12-14, one
+        # run, the site's plan name); Emergency Backup not measured (#431).
+        vpp = self.site.vpp_active()
+        return _ok(ibgRunStatus=9 if vpp else pid, name="" if vpp else name, electricity_type=1, dspRunstatus=4,
                    solarRelayStatus=int(relays["proximal"]), pvRelay2=int(relays["remote1"]),
                    loadRelay1Stat=0, loadRelay2Stat=0,
                    # A relay with no circuit behind it (circuit 3 on a two-circuit aGate, every

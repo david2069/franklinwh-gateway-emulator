@@ -173,6 +173,17 @@ def test_ibg_run_status_relays(dc, gw):
     assert rs["dspSettingFreq"] == 50 and rs["gridLineVol"] == 2418
 
 
+@pytest.mark.parametrize("key,mode", [("self", "Self-Consumption"), ("tou", "Time-of-Use"),
+                                      ("backup", "Emergency Backup")])
+def test_1707_name_is_the_active_programme(dc, key, mode):
+    """#431: 1707 carries the active programme's name, the one 1301 and 1726 give for it
+    (reference aGate, V12R02B65D00, 2026-12-14: Self-Consumption and TOU, one run each;
+    Emergency Backup not measured, modelled the same)."""
+    pid = next(m["id"] for m in dc.mode_list()["list"] if m["name"] == mode)
+    dc.set_mode(key)
+    rs, pf = dc.ibg_run_status(), dc.power_flow()
+    assert (rs["ibgRunStatus"], rs["name"]) == (pid, mode) == (pf["mode"], pf["name"])
+
 def test_wrong_opt_gets_no_reply_and_unknown_is_refused(gw):
     t = DirectConnectClient(*gw.dc_address, timeout=0.5, retries=0)
     t.transport.connect()
@@ -364,7 +375,7 @@ def test_force_reports_programme_9_and_empty_name(gw, dc, body, direction, via):
     assert before_pf["mode"] != 9 and before_main != 9
     apply(gw, "vpp", body)
     rs, pf = dc.ibg_run_status(), dc.power_flow()
-    assert rs["ibgRunStatus"] == 9 and pf["name"] == "" and pf["run_status"] != 8
+    assert rs["ibgRunStatus"] == 9 and pf["name"] == rs["name"] == "" and pf["run_status"] != 8
     assert pf["mode"] == 9 and dc.device_states()["ibgMainState"] == 9
     f = gateway_state(gw)["force"]
     assert (f["direction"], f["via"]) == (direction, via)
@@ -372,6 +383,7 @@ def test_force_reports_programme_9_and_empty_name(gw, dc, body, direction, via):
     assert dc.ibg_run_status()["ibgRunStatus"] == before_rs["ibgRunStatus"]
     assert dc.power_flow()["name"] == before_pf["name"] and gateway_state(gw)["force"] is None
     assert dc.power_flow()["mode"] == before_pf["mode"]
+    assert dc.ibg_run_status()["name"] == before_pf["name"]                  # #431
     assert dc.device_states()["ibgMainState"] == before_main
 
 
