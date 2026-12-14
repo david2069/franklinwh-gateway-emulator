@@ -1,0 +1,24 @@
+#431 Direct Connect 1707 name: the active programme's name, empty while it reads 9
+
+Source capture (DC bridge, reference aGate V12R02B65D00, 2026-12-14 22:38-22:49 AEDT,
+owner-approved mode change, Direct Connect only; raw file read sample by sample, not committed):
+  22:38:02 before  1301 85232 'Self-Consumption'      1707 85232 'Self-Consumption'      1835 85232  1726 85232
+  22:38:09-22:42:07 TOU (8 samples, all identical):
+                   1301 29287 'Solar & Battery Plan'  1707 29287 'Solar & Battery Plan'  1835 29287  1726 29287
+  1726 list names 29287 "Solar & Battery Plan" (scheduling_type 1): 1707's name = the 1726 entry's name.
+  Emergency Backup: 1727 accepted at 22:42:38 but every later read is 85232/Self-Consumption;
+    no Emergency Backup sample (cause not established).
+  22:44:48-22:48:48: :9000 unavailable, then all-zero readings (1707 ibgRunStatus 0, name
+    'Self-Consumption') until 22:51:10. Not modelled.
+Earlier: Self-Consumption names in 1707 on 2026-10-12 (fwh-dc-bridge docs/RUN_STATUS_AND_MODE.md §4),
+  2026-12-03 (franklinwh-local run2 capture) and 2026-12-14 (17000 and M704 captures); "" only at 9.
+
+Fix: dc_payloads 1707 name = "" if site.vpp_active() else the programme name (same as 1301).
+The emulator's TOU programme is named "Time-of-Use" in 1301/1726/1707 alike (a generic site).
+
+Tests: test_1707_name_is_the_active_programme (self/tou/backup) checks 1707 ibgRunStatus and name
+equal 1301 mode and name; the M704 force test checks 1707 name "" during and restored after.
+  targeted: 8 passed
+Break check (dc_payloads.py reverted, tests kept): 7 failed, 1 passed.
+Full suite (3.12 venv): 959 passed, 18 warnings in 76.53s (0:01:16)
+compat_matrix --check: clean. PII scan: no leaks.
