@@ -1,6 +1,6 @@
 # Compatibility Matrix: Modbus TCP
 
-> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.6.dev0 · [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) 0.19.0
+> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.6.dev0 · [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) 0.20.0
 
 The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every behaviour in its `firmware_quirks.json` (SunSpec model quirks and the extension registers) and every point of its 17000–17099 map, with the emulator's status on each firmware it emulates. Each cell gives the status and, after the dot, the library's best evidence on that firmware. Full means the emulator models it with a profile setting that [`tests/test_quirks_drift.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/tests/test_quirks_drift.py) ties to a measured or documented observation, or (17000 block) a test checks the measured behaviour. One site's measurement is what that site returned, not a FranklinWH specification; this is not a certification. Statuses are defined in the [overview](index.md).
 
@@ -18,7 +18,7 @@ The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every 
 |---|---|---|---|---|---|---|
 | V10R01B04D00 | 2 of 74 (3 %) | 71 of 74 (96 %) | 0 of 74 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) | 0 of 50 (0 %) |
 | V12R02B60D00 | 14 of 74 (19 %) | 60 of 74 (81 %) | 0 of 74 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
-| V12R02B65D00 | 3 of 74 (4 %) | 71 of 74 (96 %) | 0 of 74 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
+| V12R02B65D00 | 4 of 74 (5 %) | 70 of 74 (95 %) | 0 of 74 (0 %) | 5 of 50 (10 %) | 45 of 50 (90 %) | 0 of 50 (0 %) |
 
 A dash means the library records nothing on that firmware and the emulator does not serve it.
 
@@ -98,7 +98,7 @@ A dash means the library records nothing on that firmware and the emulator does 
 | `m714_dcv_tmp` | M714 Prt.1.DCV (1073, uint16, DCV_SF), Prt.1.Tmp (1083, int16, Tmp_SF) | Partial · reported | Partial · measured | Partial | served from the site model |
 | `m714_port_block` | M714 port 1 block (1062-1086): PrtTyp, IDStr, DCW, DCWhInj, DCWhAbs, DCSta, DCAlrm | Partial | Partial · measured | Partial | profile flag `m714_port_zero` = True |
 | `m715_controller_heartbeat` | M715 ControllerHb (PDU 1092 at base 0) | Partial · reported | Partial · measured | Partial | profile flag `discard_controller_hb` = True |
-| `pdu_40000_write_response_address` | Write responses at PDU 40000+ | Partial | Full · measured | Partial | V10R01B04D00: `write_echo_base0` at its default (False); V12R02B60D00: `write_echo_base0`; V12R02B65D00: `write_echo_base0` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
+| `pdu_40000_write_response_address` | Write responses at PDU 40000+ | Partial | Full · measured | Full · measured | V10R01B04D00: `write_echo_base0` at its default (False); V12R02B60D00: `write_echo_base0`; V12R02B65D00: `write_echo_base0` |
 | `sunspec_map_at_pdu_40000` | SunSpec map, PDU 40000+ | Partial · measured | Full · measured | Partial | V10R01B04D00: `base_aliases` at its default (()); V12R02B60D00: `base_aliases`; V12R02B65D00: `base_aliases` assumed: as V12R02B60D00; not measured on V12R02B65D00 |
 
 ## 17000–17099 block (franklinwh_17000.json)
@@ -158,5 +158,5 @@ A dash means the library records nothing on that firmware and the emulator does 
 
 ## Sources
 
-- [`firmware_quirks.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.19.0/franklinwh_modbus/firmware_quirks.json) and [`registers/franklinwh_17000.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.19.0/franklinwh_modbus/registers/franklinwh_17000.json) (v0.19.0); [changelog](https://github.com/david2069/franklinwh-modbus/blob/main/CHANGELOG.md); [issues](https://github.com/david2069/franklinwh-modbus/issues); the 17000 registers: [modbus#157](https://github.com/david2069/franklinwh-modbus/issues/157).
+- [`firmware_quirks.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.20.0/franklinwh_modbus/firmware_quirks.json) and [`registers/franklinwh_17000.json`](https://github.com/david2069/franklinwh-modbus/blob/v0.20.0/franklinwh_modbus/registers/franklinwh_17000.json) (v0.20.0); [changelog](https://github.com/david2069/franklinwh-modbus/blob/main/CHANGELOG.md); [issues](https://github.com/david2069/franklinwh-modbus/issues); the 17000 registers: [modbus#157](https://github.com/david2069/franklinwh-modbus/issues/157).
 - Emulator: [`profiles.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/profiles.py) (`QUIRK_BASIS`, `QUIRK_ASSUMED`), [`device.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/device.py); [What is emulated](../emulated.md); test results in [`tests/results/`](https://github.com/david2069/franklinwh-gateway-emulator/tree/main/tests/results); [issues](https://github.com/david2069/franklinwh-gateway-emulator/issues).
