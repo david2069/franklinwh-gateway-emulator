@@ -1,0 +1,11 @@
+#424 franklinwh-cloud 0.7.2 (Mac mini, Python 3.12 venv, franklinwh-cloud 0.7.2, franklinwh-modbus 0.16.1, franklinwh-direct-connect-api 0.10.1)
+Break check (old TransportError expectations vs 0.7.2): 2 failed, 8 passed in 10.24s
+Full suite with the fix: 952 passed, 18 warnings in 76.52s (0:01:16)
+compat_matrix --check: clean
+mkdocs --strict: ok
+
+Round 2: CI also installed franklinwh-direct-connect-api 0.11.1 (run 49197594984: 1 failed, test_pages_are_current, direct-connect.md header only). Pinned in the dev extra.
+Before the pin, with 0.11.1 installed: compat_matrix --check reported direct-connect.md out of date.
+Full suite (franklinwh-cloud 0.7.2, franklinwh-direct-connect-api 0.11.1, franklinwh-modbus 0.16.1): 952 passed, 18 warnings in 76.73s (0:01:16)
+compat_matrix --check: clean
+mkdocs --strict: ok

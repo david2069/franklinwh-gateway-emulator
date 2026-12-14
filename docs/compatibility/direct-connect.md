@@ -1,6 +1,6 @@
 # Compatibility Matrix: Direct Connect
 
-> Generated 2026-12-06 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-direct-connect-api](https://github.com/david2069/franklinwh-direct-connect-api) 0.10.0
+> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-direct-connect-api](https://github.com/david2069/franklinwh-direct-connect-api) 0.11.1
 
 Every cmdType the Direct Connect library catalogues, and what the emulator does with it on each firmware it emulates. The emulator **conforms to the documented API** where a row says Full: its reply has the keys, key kinds and opt/result/reason codes the library recorded on the reference aGate for that firmware. It is not a certification, and one site's recording is what that site returned, not a specification. Statuses are defined in the [overview](index.md).
 
@@ -130,5 +130,5 @@ Out of scope: 0 reads, 2 writes (the same on every firmware).
 
 ## Sources
 
-- Catalogue: [`catalog.py`](https://github.com/david2069/franklinwh-direct-connect-api/blob/v0.10.0/franklinwh_direct_connect_api/catalog.py) (v0.10.0); recordings: [`data/keysets.json`](https://github.com/david2069/franklinwh-direct-connect-api/blob/v0.10.0/franklinwh_direct_connect_api/data/keysets.json); [changelog](https://github.com/david2069/franklinwh-direct-connect-api/blob/main/CHANGELOG.md); [issues](https://github.com/david2069/franklinwh-direct-connect-api/issues).
+- Catalogue: [`catalog.py`](https://github.com/david2069/franklinwh-direct-connect-api/blob/v0.11.1/franklinwh_direct_connect_api/catalog.py) (v0.11.1); recordings: [`data/keysets.json`](https://github.com/david2069/franklinwh-direct-connect-api/blob/v0.11.1/franklinwh_direct_connect_api/data/keysets.json); [changelog](https://github.com/david2069/franklinwh-direct-connect-api/blob/main/CHANGELOG.md); [issues](https://github.com/david2069/franklinwh-direct-connect-api/issues).
 - Emulator: [`dc_payloads.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/dc_payloads.py); [Direct Connect reference](../DIRECT_CONNECT.md); test results in [`tests/results/`](https://github.com/david2069/franklinwh-gateway-emulator/tree/main/tests/results); [issues](https://github.com/david2069/franklinwh-gateway-emulator/issues).

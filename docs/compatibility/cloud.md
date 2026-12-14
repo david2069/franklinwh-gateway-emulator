@@ -1,6 +1,6 @@
 # Compatibility Matrix: Cloud API
 
-> Generated 2026-12-06 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-cloud](https://github.com/david2069/franklinwh-cloud) 0.6.5
+> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-cloud](https://github.com/david2069/franklinwh-cloud) 0.7.2
 
 The emulator's simulated FranklinWH Cloud API ([Cloud API](../cloud-api.md)): every endpoint and `sendMqtt` command type that the official app's captures, franklinwh-cloud or the emulator itself know of. It never contacts the real cloud. Full means a test compares the reply's fields with the app's captures (HTTP Toolkit captures of the official app, user and installer; kept privately, not in this repository; their dates are not recorded here). That is what one account returned, not a FranklinWH specification, and not a certification. Statuses are defined in the [overview](index.md).
 
@@ -8,7 +8,7 @@ The emulator's simulated FranklinWH Cloud API ([Cloud API](../cloud-api.md)): ev
 
 | Table | Full | Partial | Not implemented (feasible) |
 |---|---|---|---|
-| Endpoints | 102 of 156 (65 %) | 43 of 156 (28 %) | 11 of 156 (7 %) |
+| Endpoints | 102 of 158 (65 %) | 43 of 158 (27 %) | 13 of 158 (8 %) |
 | sendMqtt cmdTypes | 7 of 11 (64 %) | 4 of 11 (36 %) | 0 of 11 (0 %) |
 
 Endpoints are counted by method and path. Not feasible and out of scope: none.
@@ -19,6 +19,7 @@ Endpoints are counted by method and path. Not feasible and out of scope: none.
 |---|---|---|---|---|---|
 | GET | `/api-energy/electric/getFhpElectricData` | Partial |  | yes |  |
 | GET | `/api-energy/power/getFhpPowerByDay` | Partial |  | yes |  |
+| ? | `/api-smart/ai/assistant/dispatch/explanation` | Not implemented (feasible) |  | yes |  |
 | POST | `/api-smart/terminal/askQuestion` | Partial |  | yes |  |
 | POST | `/api-smart/terminal/feedback` | Partial |  |  |  |
 | GET | `/api-smart/terminal/recommendQuestion` | Partial |  | yes |  |
@@ -66,6 +67,7 @@ Endpoints are counted by method and path. Not feasible and out of scope: none.
 | GET | `/hes-gateway/newApi/api-user/app/resource/getUserResources` | Partial |  |  |  |
 | GET | `/hes-gateway/newApi/api-user/app/resource/getUserResources/v2` | Partial |  | yes |  |
 | ? | `/hes-gateway/terminal/aiDispatch/checkAiDispatchInvitation` | Not implemented (feasible) |  | yes |  |
+| ? | `/hes-gateway/terminal/aiDispatch/getAiDispatchSummary` | Not implemented (feasible) |  | yes |  |
 | ? | `/hes-gateway/terminal/aiDispatch/getAiOfflineDisableFlag` | Not implemented (feasible) |  | yes |  |
 | GET | `/hes-gateway/terminal/appObtainAdvertiseLst` | Full | yes | yes | [`test_cloud_app.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/tests/test_cloud_app.py) |
 | GET | `/hes-gateway/terminal/backupHistorySummary` | Full | yes | yes | [`test_cloud_app.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/tests/test_cloud_app.py) |
@@ -198,5 +200,5 @@ Endpoints are counted by method and path. Not feasible and out of scope: none.
 
 ## Sources
 
-- franklinwh-cloud 0.6.5: [repository](https://github.com/david2069/franklinwh-cloud), [changelog](https://github.com/david2069/franklinwh-cloud/blob/main/CHANGELOG.md), [issues](https://github.com/david2069/franklinwh-cloud/issues). Its paths are read from the installed package's source.
+- franklinwh-cloud 0.7.2: [repository](https://github.com/david2069/franklinwh-cloud), [changelog](https://github.com/david2069/franklinwh-cloud/blob/main/CHANGELOG.md), [issues](https://github.com/david2069/franklinwh-cloud/issues). Its paths are read from the installed package's source.
 - Emulator: [`cloud.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/cloud.py), [`cloud_app.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/cloud_app.py), [`cloud_more.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/cloud_more.py), [`cloud_installer.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/src/franklinwh_emulator/cloud_installer.py); test results in [`tests/results/`](https://github.com/david2069/franklinwh-gateway-emulator/tree/main/tests/results); [issues](https://github.com/david2069/franklinwh-gateway-emulator/issues) (Cloud API: [#295](https://github.com/david2069/franklinwh-gateway-emulator/issues/295), [#316](https://github.com/david2069/franklinwh-gateway-emulator/issues/316)).
