@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.4 (2026-12-14)
+
 ### Added
 - Direct Connect serves 1109 (Wi-Fi scan), 1111 (Wi-Fi and access point; `opt:1` stores the network sent), 1113 (connectivity) and 1117 (interfaces), with the key sets franklinwh-direct-connect-api recorded (keys, kinds and codes checked on every firmware that has them). franklinwh-direct-connect-api 0.10.0's `network` status, scan and Confirm (re-send the stored network) now run against the emulator. Values are placeholders: names, passwords, documentation addresses. The scan answers at once (the aGate took 12–15 s); joining another network is not measured, so it is only stored. 33 cmdTypes are still not served (#393).
 - Docs: Compatibility Matrix. A generated page per interface lists every command the API library catalogues and the emulator's status for it per firmware: Full (checked against the library's recording), Partial, Not implemented (feasible), Not feasible, Out of scope, with N-of-M counts. Each page names the generation date, emulator and library versions, the firmware recordings and their dates, and links the repositories, retained test results and issues in either repository. Direct Connect first: 70 catalogued cmdTypes and 15 writes on V12R02B30D06, B60D00 and B65D00. `scripts/compat_matrix.py` builds it; `tests/test_compat_matrix.py` fails when a page is out of date (#415).
