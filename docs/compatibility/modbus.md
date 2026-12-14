@@ -1,6 +1,6 @@
 # Compatibility Matrix: Modbus TCP
 
-> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.4.dev0 · [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) 0.16.1
+> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.4 · [franklinwh-modbus](https://github.com/david2069/franklinwh-modbus) 0.16.1
 
 The aGate's Modbus TCP server (port 502) as franklinwh-modbus records it: every behaviour in its `firmware_quirks.json` (SunSpec model quirks and the extension registers) and every point of its 17000–17099 map, with the emulator's status on each firmware it emulates. Each cell gives the status and, after the dot, the library's best evidence on that firmware. Full means the emulator models it with a profile setting that [`tests/test_quirks_drift.py`](https://github.com/david2069/franklinwh-gateway-emulator/blob/main/tests/test_quirks_drift.py) ties to a measured or documented observation, or (17000 block) a test checks the measured behaviour. One site's measurement is what that site returned, not a FranklinWH specification; this is not a certification. Statuses are defined in the [overview](index.md).
 

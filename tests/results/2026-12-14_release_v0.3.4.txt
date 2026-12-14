@@ -1,0 +1,2 @@
+952 passed, 18 warnings in 76.68s (0:01:16)
+v0.3.4 release commit: full suite on the 3.12 venv (franklinwh-cloud 0.7.2, franklinwh-direct-connect-api 0.11.1, franklinwh-modbus 0.16.1); compat_matrix regenerated, --check clean; mkdocs --strict ok; PII: ✅ SUCCESS: No PII leaks found!
