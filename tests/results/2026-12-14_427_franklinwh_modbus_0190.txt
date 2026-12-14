@@ -1,0 +1,9 @@
+#427 franklinwh-modbus 0.19.0 (Mac mini, Python 3.12 venv; franklinwh-cloud 0.7.2, franklinwh-direct-connect-api 0.11.1)
+Data diff 0.16.1 -> 0.19.0: registers/franklinwh_17000.json unchanged (0 changed/added/removed); firmware_quirks.json adds behaviour disp_battery_dispatch (measured V12R02B60D00 2026-11-25, V12R02B65D00 2026-12-04, one site each).
+Before the change, with 0.19.0: 2 failed, 950 passed (test_modbus_rows_cover_every_behaviour, test_pages_are_current).
+Break 1 (QUIRK_BASIS mapping removed): test_17000_dispatch_row_follows_the_block: 1 failed in 0.03s
+Break 2 (V10 profile with block_17000=True): test_quirks_drift.py: FAILED tests/test_quirks_drift.py::test_profile_asserts_only_documented_or_measured[agate-v10r01b04d00]
+1 failed, 5 passed in 0.03s
+Full suite with the change: 953 passed, 18 warnings in 78.02s (0:01:18)
+compat_matrix --check: clean
+mkdocs --strict: ok

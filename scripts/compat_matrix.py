@@ -248,6 +248,9 @@ MB_NOTES = {
     "ext_15507_15509_writes": "writes acknowledged and discarded (device.py)",
     "ext_15507_mode_values": "15507 serves the site's native mode (1/2/3)",
 }
+# Behaviours of the 17000 block: not on a firmware whose profile doesn't serve the block
+# (17000 exists only from V12 onwards, owner 2026-12-14; #427).
+MB_17000_BEHAVIOURS = {"disp_battery_dispatch"}
 # Known mismatches: (behaviour, firmware) -> note.
 MB_MISMATCH: dict[tuple[str, str], str] = {}
 # 17000 points whose measured behaviour a test checks.
@@ -290,6 +293,8 @@ def build_modbus() -> str:
 
     def status(bid, fw):
         name, p, gw, ev = profiles[fw], PROFILES[profiles[fw]], gws[fw], evidence(bid, fw)
+        if bid in MB_17000_BEHAVIOURS and not p.block_17000:
+            return "—", "no 17000 block on this firmware"
         if bid in basis:
             field = basis[bid]
             neutral = QUIRK_BASIS[field][0]

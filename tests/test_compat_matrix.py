@@ -80,3 +80,11 @@ def test_cloud_rows_cover_every_served_call():
     assert {(m, cloud.GATEWAY_ROOT + p) for m, p in cloud.APP_CALLS} <= listed
     assert all(r[3] in cm.STATUSES for r in rows)
     assert all(r[4] == "yes" for r in rows if r[3] == cm.FULL)
+
+
+def test_17000_dispatch_row_follows_the_block():
+    """#427: Full where a V12 profile serves the block and the library measured it; none on V10."""
+    rows, fws = _rows("Behaviours", "modbus.md")
+    row = next(r for r in rows if r[1] == "`disp_battery_dispatch`")
+    status = {fw: row[i].split(" · ")[0] for i, fw in fws}
+    assert status == {"V10R01B04D00": "—", "V12R02B60D00": cm.FULL, "V12R02B65D00": cm.FULL}
