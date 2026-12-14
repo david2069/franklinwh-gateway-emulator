@@ -231,6 +231,7 @@ QUIRK_BASIS: dict[str, tuple[object, tuple[str, ...]]] = {
     "refuse_charge": (False, ("m704_wset_negative_refused", "m704_wsetpct_accepted_range")),
     "ext_static": ((), ("ext_15000_15043_block", "ext_15500_15501_pv_installed")),
     "home_load_15506_step": (None, ("ext_15506_home_load",)),
+    "block_17000": (False, ("disp_battery_dispatch",)),  # V12 onwards only (#427)
 }
 
 # Settings a profile asserts without a measurement in the file, and why.
