@@ -60,7 +60,8 @@ def _composite(f, token, timeout=5):
 
 
 @pytest.mark.parametrize("kind, raises", [
-    ("reset", httpx.TransportError), ("truncate", httpx.TransportError),
+    # franklinwh-cloud 0.7 wraps network errors; the httpx error is the __cause__ (#424).
+    ("reset", fx.FranklinWHConnectionError), ("truncate", fx.FranklinWHConnectionError),
     ("not_json", fx.InvalidResponseError), ("html_503", fx.InvalidResponseError),
     ("bad_data_area", ValueError)])
 def test_franklinwh_cloud_raises_on_each_broken_reply(fleet, kind, raises):
@@ -69,6 +70,10 @@ def test_franklinwh_cloud_raises_on_each_broken_reply(fleet, kind, raises):
         _run(fleet, lambda c: c.get_power_info())
     if kind == "html_503":
         assert e.value.status_code == 503 and "<html>" in e.value.body
+    if kind in ("reset", "truncate"):
+        # The request went out, so a write's outcome would be unknown.
+        assert e.value.may_have_reached_server is True
+        assert isinstance(e.value.__cause__, httpx.TransportError)
 
 
 def test_replies_without_the_envelope_or_success_are_taken_at_their_code(fleet):
