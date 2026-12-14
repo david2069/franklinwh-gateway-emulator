@@ -1,0 +1,17 @@
+#429 Direct Connect programme 9 during a 17000 dispatch (Mac mini, Python 3.12 venv; emulator main 6be4414 + this change; default profile agate-v12r02b65d00-candidate)
+
+Evidence (summary; the raw capture stays with the DC bridge and is not committed here):
+Reference aGate, V12R02B65D00_261113, 2026-12-14 16:14-16:17 AEDT, owner-approved; DC bridge session.
+Force Charge via 17022-17027, 2000 W, 180 s, Release at 16:16:37. Raw Direct Connect replies,
+9 samples (read from the raw JSONL on the Mac mini, not only the README):
+  phase   n  1301 run_status  1301 mode/name            1707 ibgRunStatus/name     1835 ibgMainState  dsp/pe/bms  17022  15016
+  before  2  1                85232/"Self-Consumption"  85232/"Self-Consumption"   85232              4/8/6       0      2
+  during  5  1                9/""                      9/""                       9                  4/8/6       1      6
+  after   2  1                85232/"Self-Consumption"  85232/"Self-Consumption"   85232              4/8/6       0      2
+p_fhp before -1423/-1367 W (already charging), during -1999/-2000 W. energyMode is absent from 1708.
+One site, one run: candidate.
+
+Break check (dc_payloads.py change stashed): test_17000_dispatch_reports_programme_9_and_empty_name: 1 failed, 57 deselected in 0.04s
+Full suite with the change: 953 passed, 18 warnings in 77.90s (0:01:17)
+compat_matrix --check: clean
+mkdocs --strict: ok
