@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.7 (2026-12-14)
+
 ### Fixed
 - Direct Connect 1707: `name` is the active programme's name, the one 1301 and 1726 give, and empty only while the programme reads 9 (an M704 force or a 17000 dispatch). It was always empty. Captured on the reference aGate: Self-Consumption (2026-10-12; V12R02B65D00, 2026-12-03 and 2026-12-14) and TOU (V12R02B65D00, 2026-12-14, one run, 8 samples, where the name is the site's plan name). Emergency Backup is not measured and is modelled the same way (#431).
 
