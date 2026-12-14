@@ -1,0 +1,31 @@
+#436 Direct Connect: an M704 force reads programme 9 in 1301 mode and 1835 ibgMainState
+
+Source capture (DC bridge, reference aGate V12R02B65D00_261113, 2026-12-14 18:31-18:34 AEDT,
+owner-approved, one run, M704 Force Discharge 2000 W; raw file read sample by sample,
+serials masked at source, not committed):
+  t        phase   1301 mode/name/run_status   1707 ibgRunStatus/name   1835 main/bms/dsp/pe
+  18:31:06 before  85232 'Self-Consumption' 0  85232 'Self-Consumption' 85232 5 4 8
+  18:31:21 before  85232 'Self-Consumption' 0  85232 'Self-Consumption' 85232 5 4 8
+  18:31:55 during  9 '' 2                      9 ''                     9 7 4 8
+  18:32:15 during  9 '' 2                      9 ''                     9 7 4 8
+  18:32:34 during  9 '' 2                      9 ''                     9 7 4 8
+  18:32:54 during  9 '' 2                      9 ''                     9 7 4 8
+  18:33:34 after   85232 'Self-Consumption' 2  85232 'Self-Consumption' 85232 7 4 8
+  18:33:54 after   85232 'Self-Consumption' 2  85232 'Self-Consumption' 85232 7 4 8
+(The "after" samples were still discharging about 1.9 kW in Self-Consumption; the emulator's
+bmsState already follows battery power, so 7 there matches.)
+
+Same session, 17000 Force Charge 3000 W to DispSoC 890, 900 s: at SoC 89.0 17014 -> 0,
+17022 stays 1, 15016 stays 6 until the timeout (17022 -> 0, 15016 -> 2 between 18:28:40 and
+18:29:13). Already modelled (test_charge_stops_at_the_target_soc, test_timeout_releases_the_dispatch);
+no change.
+
+Fix: dc_payloads 1301 mode and 1835 ibgMainState use site.vpp_active() (M704 force or
+17000 dispatch) instead of dispatch.active().
+
+Tests: test_force_reports_programme_9_and_empty_name (4 cases) now asserts 1301 mode 9 and
+1835 ibgMainState 9 during the force, and both restored after release.
+  programme_9 tests: 5 passed
+Break check (dc_payloads.py reverted, tests kept): 4 failed, 1 passed (the 17000 case).
+Full suite (3.12 venv): 956 passed, 18 warnings in 77.14s (0:01:17)
+compat_matrix --check: clean. PII scan: no leaks.

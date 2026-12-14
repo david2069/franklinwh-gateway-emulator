@@ -5,6 +5,9 @@
 ### Changed
 - Tests: franklinwh-modbus pinned to 0.20.0 (was 0.19.0). Its `firmware_quirks.json` now measures, on V12R02B65D00, that a write to the 40000 mirror is answered with the base-0 address (40318 → 318; 2026-12-14, one site, franklinwh-modbus#192). `agate-v12r02b65d00-candidate` already answered that way, so behaviour is unchanged. The setting is no longer listed as assumed, and a new test checks that a 17022 write's reply is not shifted. The Compatibility Matrix's Modbus page shows the behaviour as Full (measured) on V12R02B65D00 (was Partial). The 17000 map is unchanged (#434).
 
+### Fixed
+- Direct Connect during an M704 force: 1301 `mode` and 1835 `ibgMainState` read 9, as 1707 `ibgRunStatus` already did and as during a 17000 dispatch (#429); the name stays empty and 1301 `run_status` follows the battery. Captured on the reference aGate (V12R02B65D00, 2026-12-14, one run, M704 Force Discharge 2000 W). Before, mode kept the programme for lack of a capture (#436).
+
 ## 0.3.5 (2026-12-14)
 
 ### Changed
