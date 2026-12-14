@@ -371,16 +371,23 @@ def test_force_reports_programme_9_and_empty_name(gw, dc, body, direction, via):
 
 
 def test_17000_dispatch_reports_programme_9_and_empty_name(gw, dc):
-    """#388: the app shows "VPP Mode" during a 17000 dispatch (reference aGate, 2026-12-03); the
-    DC fields are taken to read as during an M704 force."""
-    before_rs, before_pf = dc.ibg_run_status(), dc.power_flow()
+    """#429: during a 17000 dispatch, 1301 mode, 1707 ibgRunStatus and 1835 ibgMainState read 9
+    with an empty name, and 1301 run_status follows the battery (reference aGate, V12R02B65D00,
+    2026-12-14: one run, 5 samples, Force Charge 2000 W)."""
+    before_rs, before_pf, before_ds = dc.ibg_run_status(), dc.power_flow(), dc.device_states(1)
+    assert before_pf["mode"] != 9 and before_ds["ibgMainState"] != 9
     c = RawClient(*gw.address)
     assert c.write(17027, 950) == "ok" and c.write(17024, 1000) == "ok"
     assert c.write(17023, 1) == "ok" and c.write(17022, 1) == "ok"
-    assert dc.ibg_run_status()["ibgRunStatus"] == 9 and dc.power_flow()["name"] == ""
+    rs, pf, ds = dc.ibg_run_status(), dc.power_flow(), dc.device_states(1)
+    assert (rs["ibgRunStatus"], rs["name"]) == (9, "")
+    assert (pf["mode"], pf["name"], pf["run_status"]) == (9, "", 1)    # 1 = charging
+    assert ds["ibgMainState"] == 9
     assert c.write(17022, 0) == "ok"
     assert dc.ibg_run_status()["ibgRunStatus"] == before_rs["ibgRunStatus"]
-    assert dc.power_flow()["name"] == before_pf["name"]
+    pf = dc.power_flow()
+    assert (pf["mode"], pf["name"]) == (before_pf["mode"], before_pf["name"])
+    assert dc.device_states(1)["ibgMainState"] == before_ds["ibgMainState"]
     c.close()
 
 

@@ -5,6 +5,9 @@
 ### Changed
 - Tests: franklinwh-modbus pinned to 0.19.0 (was 0.16.1). Its 17000–17099 map is unchanged. Its `firmware_quirks.json` adds `disp_battery_dispatch`: a charge or discharge written to the 17000 dispatch block is applied, measured on V12R02B60D00 and V12R02B65D00 (one site). That behaviour now backs the profile flag `block_17000`, so the quirks drift test requires a measurement for every profile that serves the block. Only the V12 profiles do; 17000 exists only from V12 onwards. The Compatibility Matrix's Modbus page gains the row: Full (measured) on both V12 profiles, "—" on V10 (#427).
 
+### Fixed
+- Direct Connect during a 17000 dispatch: 1301 `mode` and 1835 `ibgMainState` read 9, as 1707 `ibgRunStatus` already did; the name stays empty and 1301 `run_status` follows the battery. Captured on the reference aGate (V12R02B65D00, 2026-12-14, one run, Force Charge 2000 W), which replaces the earlier assumption (#429).
+
 ## 0.3.4 (2026-12-14)
 
 ### Added
