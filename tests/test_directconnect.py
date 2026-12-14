@@ -355,19 +355,24 @@ def test_debug_mode_is_1821_and_stops_the_battery(gw, dc):
 def test_force_reports_programme_9_and_empty_name(gw, dc, body, direction, via):
     """#91: during an M704 force, 1707 ibgRunStatus reads 9 and 1301 name is empty (measured
     by the DC bridge on the reference aGate, 2026-10-12); 1301 run_status follows the battery.
+    #436: 1301 mode and 1835 ibgMainState read 9 too (V12R02B65D00, 2026-12-14, one run).
     State calls it FORCE with its direction, not VPP."""
     from franklinwh_emulator.control import apply, gateway_state
     before_rs, before_pf = dc.ibg_run_status(), dc.power_flow()
+    before_main = dc.device_states()["ibgMainState"]
     assert before_rs["ibgRunStatus"] != 9 and before_pf["name"] and gateway_state(gw)["force"] is None
+    assert before_pf["mode"] != 9 and before_main != 9
     apply(gw, "vpp", body)
     rs, pf = dc.ibg_run_status(), dc.power_flow()
     assert rs["ibgRunStatus"] == 9 and pf["name"] == "" and pf["run_status"] != 8
-    assert pf["mode"] == before_pf["mode"]                          # 1301 mode: no evidence, unchanged
+    assert pf["mode"] == 9 and dc.device_states()["ibgMainState"] == 9
     f = gateway_state(gw)["force"]
     assert (f["direction"], f["via"]) == (direction, via)
     apply(gw, "release", {})
     assert dc.ibg_run_status()["ibgRunStatus"] == before_rs["ibgRunStatus"]
     assert dc.power_flow()["name"] == before_pf["name"] and gateway_state(gw)["force"] is None
+    assert dc.power_flow()["mode"] == before_pf["mode"]
+    assert dc.device_states()["ibgMainState"] == before_main
 
 
 def test_17000_dispatch_reports_programme_9_and_empty_name(gw, dc):

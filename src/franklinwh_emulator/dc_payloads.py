@@ -219,10 +219,10 @@ class DcPayloads:
         flat = [round(kwh[c], 2) for c in ENERGY_CHANNELS]
         zeros = [0] * len(ENERGY_CHANNELS)
         return _ok(
-            # During an M704 force the name is empty; run_status still follows the battery (#91).
-            # During a 17000 dispatch mode reads 9 as well (reference aGate, V12R02B65D00,
-            # 2026-12-14, one run; #429). No capture shows mode during an M704 force: unchanged.
-            mode=9 if self.site.dispatch.active() else pid,
+            # During an M704 force or a 17000 dispatch mode reads 9 and the name is empty;
+            # run_status still follows the battery (#91). Measured on the reference aGate,
+            # V12R02B65D00, 2026-12-14, one run each (#429 dispatch, #436 M704).
+            mode=9 if self.site.vpp_active() else pid,
             name="" if self.site.vpp_active() else name, electricity_type=1,
             run_status=s.run_status,
             p_uti=round(s.grid_w, 1), p_sun=round(s.solar_w, 1), p_gen=round(s.generator_w, 1),
@@ -339,8 +339,9 @@ class DcPayloads:
         s = self.site.step()
         per = s.battery_w / self.units
         bms = 6 if per < -50 else (7 if per > 50 else 5)
-        # ibgMainState reads 9 during a 17000 dispatch (V12R02B65D00, 2026-12-14, one run; #429).
-        main = 9 if self.site.dispatch.active() else self.programme()[0]
+        # ibgMainState reads 9 during a 17000 dispatch or an M704 force (V12R02B65D00,
+        # 2026-12-14, one run each; #429, #436).
+        main = 9 if self.site.vpp_active() else self.programme()[0]
         return _ok(id=dev, ibgDspState=4, ibgMainState=main, peState=8, bmsState=bms)
 
     # -- modes ------------------------------------------------------------------------
@@ -381,7 +382,7 @@ class DcPayloads:
         # No energyMode on V12R02B30D06 (the DC library documents it from the cloud payload).
         # 9 while an M704 force is on: measured on the reference aGate during a Modbus WSet force
         # (fwh-direct-connect-bridge docs/RUN_STATUS_AND_MODE.md §4, 2026-10-12; #91). The 17000
-        # dispatch reads the same: measured on V12R02B65D00, 2026-12-14, one run (#429).
+        # dispatch reads the same, and both read 9 on V12R02B65D00 too (2026-12-14; #429, #436).
         return _ok(ibgRunStatus=9 if self.site.vpp_active() else pid, name="", electricity_type=1, dspRunstatus=4,
                    solarRelayStatus=int(relays["proximal"]), pvRelay2=int(relays["remote1"]),
                    loadRelay1Stat=0, loadRelay2Stat=0,
