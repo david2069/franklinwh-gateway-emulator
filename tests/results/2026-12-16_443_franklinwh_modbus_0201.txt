@@ -1,0 +1,16 @@
+#443 franklinwh-modbus 0.20.1 (dev extra pin, was 0.20.0)
+
+Data diff 0.20.0 -> 0.20.1 (wheel contents):
+- firmware_quirks.json: only disp_battery_dispatch changed; one observation added
+  (V12R02B65D00, measured 2026-12-14, one site, franklinwh-direct-connect-bridge#1223):
+  charge stops at the target SoC; DispEna stays 1 and 15016 stays 6 until the device timeout.
+- modbus_capability.json, registers/franklinwh_17000.json: byte-identical.
+Already modelled: test_block_17000.py::test_charge_stops_at_the_target_soc (17014 0, DispEna 1,
+15016 6 at the target) and test_timeout_releases_the_dispatch; checked against the same raw
+capture in tests/results/2026-12-14_436_dc_m704_programme_9.txt.
+Library code change (#201): connect() opens 1 connection (was 3); tests/test_franklinwh_modbus.py passes.
+
+Full suite (3.12 venv, franklinwh-modbus 0.20.1): 959 passed, 18 warnings in 77.17s (0:01:17)
+compat_matrix regenerated: header lines only (date, franklinwh-modbus 0.20.1); no rows change.
+Break check: not applicable (pin and generated docs only; behaviour unchanged).
+PII scan: no leaks.

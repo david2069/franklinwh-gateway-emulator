@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Tests: franklinwh-modbus pinned to 0.20.1 (was 0.20.0). Its `firmware_quirks.json` adds a measured V12R02B65D00 run to `disp_battery_dispatch`: at the target SoC the charge stops, but DispEna stays 1 and 15016 stays 6 until the device timeout (2026-12-14, one site). The emulator already behaves this way, so nothing else changes. The library's `connect()` now opens one connection instead of three (#443).
+
 ## 0.3.7 (2026-12-14)
 
 ### Fixed
