@@ -1,6 +1,6 @@
 # Compatibility Matrix: Cloud API
 
-> Generated 2026-12-14 by `scripts/compat_matrix.py` · emulator 0.3.8.dev0 · [franklinwh-cloud](https://github.com/david2069/franklinwh-cloud) 0.7.2
+> Generated 2026-12-16 by `scripts/compat_matrix.py` · emulator 0.3.8.dev0 · [franklinwh-cloud](https://github.com/david2069/franklinwh-cloud) 0.7.2
 
 The emulator's simulated FranklinWH Cloud API ([Cloud API](../cloud-api.md)): every endpoint and `sendMqtt` command type that the official app's captures, franklinwh-cloud or the emulator itself know of. It never contacts the real cloud. Full means a test compares the reply's fields with the app's captures (HTTP Toolkit captures of the official app, user and installer; kept privately, not in this repository; their dates are not recorded here). That is what one account returned, not a FranklinWH specification, and not a certification. Statuses are defined in the [overview](index.md).
 
